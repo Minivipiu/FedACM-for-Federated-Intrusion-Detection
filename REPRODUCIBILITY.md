@@ -41,17 +41,18 @@ python scripts/reproduce_tables_and_figures.py --output-dir outputs/reproduced
 |---|---|---|
 | Table 3 (Datasets & widths) | `artifacts/results/table03_datasets.csv`, `artifacts/manifests/` | `scripts/reproduce_tables_and_figures.py` |
 | Table 4 (Class schedule & supports) | `artifacts/results/table04_class_schedule.csv` | `scripts/reproduce_tables_and_figures.py` |
-| Table 5 (Validation grids & selections) | `artifacts/results/table05_validation_tuning.csv`, `artifacts/configs/tuning_selections.json` | `--block tune` (`scripts/run_experiment.py`) |
-| Table 6, Figs. 2–4 (Main 15-seed benchmark) | `table06_main_results.csv`, `per_run_results.csv`, `fig02..04*.csv` | `--block main --use-tuned` |
-| Table 7 (Wilcoxon–Holm & Friedman) | `per_run_results.csv`, `table07_wilcoxon_holm.csv`, `table07_friedman_tests.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` |
-| Table 8 (Benign FPR & attack recall) | `table08_binary_ids_metrics.csv`, `confusion_matrices.csv.gz` | `--block main --use-tuned` |
-| Table 9 (Static upper bounds) | `table09_static_references.csv` | `--block static --use-tuned` & `centralized_upper_bound.py` |
-| Table 10, Table A.5, Fig. 5 (Cost & scalability) | `table10_communication_cost.csv`, `table10_runtime_scalability.csv`, `tableA5_cost_comparators_10clients.csv` | `fcl_suite.py --cpu-optimized` (8 workers, 1 thread/client, seed 42) |
-| Table 11 (Component ablations) | `table11_ablations.csv`, `per_run_results.csv` | `--block ablation --use-tuned` (`submitted` = No global re-extraction) |
-| Table 12 (RACA factors & 10/50/100 clients) | `table12_raca_factors.csv`, `table12_raca_federation_size.csv` | `--block raca --use-tuned` |
-| Table 13 (Zero recurrence & probes) | `table13_zero_recurrence_methods.csv`, `table13_zero_recurrence_probes.csv` | `--block absence` & `--block probe` on `xiiotid` |
-| Table 14 (Dirichlet heterogeneity $\alpha_D$) | `table14_heterogeneity_alpha.csv` | `--block alpha --use-tuned` |
-| Table 15, Fig. A.1 (Communication budgets) | `table15_communication_budget.csv`, `figA1_learning_curves.csv` | `--block rounds --use-tuned` |
+| Table 5 (Shared settings & fixed FedACM parameters) | `fedacm_*/pyproject.toml`, `artifacts/configs/seeds.json` | Fixed configuration summary (non-empirical) |
+| Table 6 (Validation grids & selections) | `artifacts/results/table06_validation_tuning.csv`, `artifacts/configs/tuning_selections.json` | `--block tune` (`scripts/run_experiment.py`) |
+| Table 7, Figs. 2–4 (Main 15-seed benchmark) | `table07_main_results.csv`, `per_run_results.csv`, `fig02..04*.csv` | `--block main --use-tuned` |
+| Table 8 (Wilcoxon–Holm & Friedman) | `per_run_results.csv`, `table08_wilcoxon_holm.csv`, `table08_friedman_tests.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` |
+| Table 9 (Benign FPR & attack recall) | `table09_binary_ids_metrics.csv`, `confusion_matrices.csv.gz` | `--block main --use-tuned` |
+| Table 10 (Static upper bounds) | `table10_static_references.csv` | `--block static --use-tuned` & `centralized_upper_bound.py` |
+| Table 11, Table A.5, Fig. 5 (Cost & scalability) | `table11_communication_cost.csv`, `table11_runtime_scalability.csv`, `tableA5_cost_comparators_10clients.csv` | `fcl_suite.py --cpu-optimized` (8 workers, 1 thread/client, seed 42) |
+| Table 12 (Component ablations) | `table12_ablations.csv`, `per_run_results.csv` | `--block ablation --use-tuned` (`submitted` = No global re-extraction) |
+| Table 13 (RACA factors & 10/50/100 clients) | `table13_raca_factors.csv`, `table13_raca_federation_size.csv` | `--block raca --use-tuned` |
+| Table 14 (Zero recurrence & probes) | `table14_zero_recurrence_methods.csv`, `table14_zero_recurrence_probes.csv` | `--block absence` & `--block probe` on `xiiotid` |
+| Table 15 (Dirichlet heterogeneity $\alpha_D$) | `table15_heterogeneity_alpha.csv` | `--block alpha --use-tuned` |
+| Table 16, Fig. A.1 (Communication budgets) | `table16_communication_budget.csv`, `figA1_learning_curves.csv` | `--block rounds --use-tuned` |
 | Table A.1 & A.2 (Split & exposure audits) | `artifacts/manifests/*/seed-42/test/metadata.json`, `class_exposure_audit.csv` | `scripts/audit_data_and_exposure.py` |
 | Table A.3 (Matched 5-seed controls) | `tableA3_paired_controls.csv` | `--block order`, `replay`, `stage1`, `masked`, `absence`, `singleton`, `noise` |
 | Table A.4, Fig. A.2 (Prototype diagnostics) | `prototype_diagnostics.csv` | `--block geometry`, `singleton`, `noise` (`prototype-diagnostics=true`) |
@@ -81,4 +82,4 @@ python scripts/reproduce_tables_and_figures.py --output-dir outputs/reproduced
 
 - **CPU backend equivalence:** On x86-64 Linux with `g++` and AVX-512/BMI2, `fedacm_ids/_fast_cpu.py` matches standard PyTorch float32 CPU execution bit-for-bit (`max_abs_diff = 0.0` across 68 unit tests and 28 full 10-round simulations documented in `artifacts/results/cpu_equivalence_extended.csv`). On machines without AVX-512 or `g++`, the code automatically executes the identical PyTorch fallback.
 - **Cross-hardware reproducibility:** Exact floating-point bitwise agreement can vary slightly across distinct CPU instruction sets, BLAS libraries, GPU architectures, or PyTorch major versions; run-to-run variability is captured by the 15-seed and 5-seed sample standard deviations and bootstrap confidence intervals reported in the manuscript.
-- **Wall-clock timings:** Simulated runtime tables (Table 10, Table A.5) were measured on an AMD Ryzen AI 9 HX 370 (12 cores / 24 threads, 32 GB RAM, Ubuntu 24.04 LTS, Python 3.12.3, Flower 1.45.0, Ray 2.56.0, PyTorch 2.14.1) using 8 Ray CPU workers and 1 thread per client; absolute wall-clock seconds will scale with host hardware.
+- **Wall-clock timings:** Simulated runtime tables (Table 11, Table A.5) were measured on an AMD Ryzen AI 9 HX 370 (12 cores / 24 threads, 32 GB RAM, Ubuntu 24.04 LTS, Python 3.12.3, Flower 1.45.0, Ray 2.56.0, PyTorch 2.14.1) using 8 Ray CPU workers and 1 thread per client; absolute wall-clock seconds will scale with host hardware.

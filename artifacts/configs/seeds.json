@@ -8,27 +8,27 @@
   },
   "schedule_mapping": {
     "S15": [
-      "Primary 10-method comparison (Table 6, Figs. 2-4)",
-      "Per-dataset Wilcoxon-Holm tests and aggregate Friedman test (Table 7)",
-      "Binary IDS operating metrics: benign FPR and attack recall (Table 8)",
+      "Primary 10-method comparison (Table 7, Figs. 2-4)",
+      "Per-dataset Wilcoxon-Holm tests and aggregate Friedman test (Table 8)",
+      "Binary IDS operating metrics: benign FPR and attack recall (Table 9)",
       "Per-class operating metrics and row-normalized confusion matrices (Tables A.6-A.9)",
-      "Core structural ablations: No memory, Linear head, No global re-extraction, Support only, No drift correction, and X-IIoTID No proximal term (Table 11)",
+      "Core structural ablations: No memory, Linear head, No global re-extraction, Support only, No drift correction, and X-IIoTID No proximal term (Table 12)",
       "Reference exposure and reassignment audit (Table A.2)"
     ],
     "S5": [
-      "Centralized and federated static upper-bound references (Table 9)",
-      "Logical tensor communication payload averages at 10 and 200 clients (Table 10)",
-      "Secondary ablations: Edge-IIoTset/RT-IoT2022 No proximal term, No distillation, No prototype alignment, No prototype margin (Table 11)",
-      "RACA factor sweep on Edge-IIoTset and 10/50/100-client federation-size comparison (Table 12)",
-      "Zero-recurrence (p=0) comparison, FedAvg + replay, and frozen-encoder / same-record-drift exploratory probes on X-IIoTID (Table 13)",
-      "Dirichlet heterogeneity sweep alpha_D in {0.05, 0.3, 1.0} (Table 14)",
-      "Communication-budget sweep of 2, 5, and 10 rounds/stage and learning curves (Table 15, Fig. A.1)",
+      "Centralized and federated static upper-bound references (Table 10)",
+      "Logical tensor communication payload averages at 10 and 200 clients (Table 11)",
+      "Secondary ablations: Edge-IIoTset/RT-IoT2022 No proximal term, No distillation, No prototype alignment, No prototype margin (Table 12)",
+      "RACA factor sweep on Edge-IIoTset and 10/50/100-client federation-size comparison (Table 13)",
+      "Zero-recurrence (p=0) comparison, FedAvg + replay, and frozen-encoder / same-record-drift exploratory probes on X-IIoTID (Table 14)",
+      "Dirichlet heterogeneity sweep alpha_D in {0.05, 0.3, 1.0} (Table 15)",
+      "Communication-budget sweep of 2, 5, and 10 rounds/stage and learning curves (Table 16, Fig. A.1)",
       "Focused paired controls: stage-1-only preprocessing, seen-class CE masking, alternative class order, fragmented support-only, benign 10%-RMS centroid noise (Table A.3)",
       "Latent prototype geometry and singleton weight-concentration diagnostics on X-IIoTID (Table A.4, Fig. A.2)"
     ],
     "timing_and_split_audit": [
       "Canonical duplicate-group split audit (Table A.1, seed 42)",
-      "Simulated CPU runtime profiling at 10 and 200 clients on Edge-IIoTset (Table 10, Table A.5, Fig. 5; seed 42, 3 serial repetitions, 8 workers, 1 thread/client)"
+      "Simulated CPU runtime profiling at 10 and 200 clients on Edge-IIoTset (Table 11, Table A.5, Fig. 5; seed 42, 3 serial repetitions, 8 workers, 1 thread/client)"
     ]
   },
   "validation_tuning_grids": {

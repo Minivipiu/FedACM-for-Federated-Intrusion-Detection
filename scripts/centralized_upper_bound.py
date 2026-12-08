@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Centralized static upper-bound reference (manuscript Table 9).
+"""Centralized static upper-bound reference (manuscript Table 10).
 
 Trains a single ``TabularFedACM`` model on the pooled 80% training split with
 all classes available from epoch 1 (30 epochs, Adam lr=0.001, batch size 256)
@@ -113,7 +113,7 @@ def train_reference(dataset: str, config: dict) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Centralized static upper bound (Table 9)")
+    parser = argparse.ArgumentParser(description="Centralized static upper bound (Table 10)")
     parser.add_argument("--dataset", choices=VALID_DATASETS, required=True)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--epochs", type=int, default=30)

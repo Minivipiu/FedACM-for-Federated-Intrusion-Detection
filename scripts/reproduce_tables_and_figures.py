@@ -7,7 +7,7 @@ Reads strictly from the self-contained artifacts in ``artifacts/results/`` and
      recomputes per-dataset Wilcoxon-Holm tests, 95% percentile bootstrap CIs,
      and cross-dataset Friedman omnibus tests directly from ``per_run_results.csv``.
   2. Emits all 22 empirical LaTeX tables matching the manuscript
-     (Tables 3-15 and Appendix Tables A.1-A.9) into ``<output-dir>/tables/all_empirical_tables.tex``.
+     (Tables 3-4, 6-16 and Appendix Tables A.1-A.9) into ``<output-dir>/tables/all_empirical_tables.tex``.
   3. Generates all 6 empirical vector PDF figures of the manuscript:
        - Fig. 2:   ``main_f1_comparison.pdf``
        - Fig. 3:   ``stability_plasticity.pdf``
@@ -220,9 +220,9 @@ def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
         }
     assert checked_identity == 3 * 12 * 15, f"Expected 540 main-block entries (10 methods + local + linear-head), got {checked_identity}"
 
-    # 2. Verify Wilcoxon-Holm paired tests and 95% bootstrap CIs against table07_wilcoxon_holm.csv
+    # 2. Verify Wilcoxon-Holm paired tests and 95% bootstrap CIs against table08_wilcoxon_holm.csv
     archived_paired = {
-        (r["dataset"], r["metric"], r["reference"]): r for r in load_rows("table07_wilcoxon_holm")
+        (r["dataset"], r["metric"], r["reference"]): r for r in load_rows("table08_wilcoxon_holm")
     }
     checked_pairs = 0
     for ds in DATASETS:
@@ -252,8 +252,8 @@ def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
                 assert abs(rec["p_holm"] - float(arch["p_holm"])) < 1e-12
                 checked_pairs += 1
 
-    # 3. Verify Friedman omnibus test across 9 federated methods against table07_friedman_tests.csv
-    archived_friedman = {r["metric"]: r for r in load_rows("table07_friedman_tests")}
+    # 3. Verify Friedman omnibus test across 9 federated methods against table08_friedman_tests.csv
+    archived_friedman = {r["metric"]: r for r in load_rows("table08_friedman_tests")}
     fed_methods = tuple(m for m in MAIN_ORDER if m != "Local")
     for metric in ("macro_f1", "mean_forgetting"):
         values = [[mean(index[ds, m, s][metric] for ds in DATASETS) for s in SEEDS_15] for m in fed_methods]
@@ -262,7 +262,7 @@ def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
         assert abs(stat.statistic - float(arch["statistic"])) < 1e-9
         assert abs(stat.pvalue - float(arch["p"])) < 1e-15
 
-    # 4. Compute "No global re-extraction" ablation row (Table 11) directly from per-run outputs
+    # 4. Compute "No global re-extraction" ablation row (Table 12) directly from per-run outputs
     no_reextract: dict[str, dict[str, float]] = {}
     for ds in DATASETS:
         full_vals = [index[ds, "FedACM", s]["macro_f1"] for s in SEEDS_15]
@@ -288,7 +288,7 @@ def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
 
 
 # ---------------------------------------------------------------------------
-# All 22 empirical LaTeX tables (Tables 3-15 & Appendix Tables A.1-A.9)
+# All 22 empirical LaTeX tables (Tables 3-4, 6-16 & Appendix Tables A.1-A.9)
 # ---------------------------------------------------------------------------
 
 def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
@@ -331,7 +331,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             for r in load_rows("table03_datasets")
         ],
         r"Grouped splits approximate 64\%/16\%/20\% for sub-training, validation, and test.",
-        section="Table 3 (§4.2-4.3)",
+        section="Table 3 (§4.1-4.2)",
     )
 
     # Table 4: Class introduction schedule
@@ -347,11 +347,11 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         "class_stage", "class_stage", "Reference class introduction schedule and per-seed test support across 15 seeds",
         ["Stage", "ID", "Class", "Source", "Test"], "rrlrr", t4_data,
         "Source and Test report record counts. Original dataset class labels are retained verbatim.",
-        size="scriptsize", section="Table 4 (§4.3)",
+        size="scriptsize", section="Table 4 (§4.2)",
     )
 
-    # Table 5: Validation hyperparameters
-    tuning = load_rows("table05_validation_tuning")
+    # Table 6: Validation hyperparameters
+    tuning = load_rows("table06_validation_tuning")
     param_labels = {
         "fedprox-mu": r"$\mu_{\mathrm{prox}}$", "ewc-lambda": r"$\lambda_{\mathrm{EWC}}$",
         "lambda-kd": r"$\lambda_{KD}$", "lambda-proto": r"$\lambda_P$",
@@ -371,12 +371,12 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         "hyperparameters", "hyperparameters", "Validation hyperparameter candidates and per-seed selection counts across 15 seeds",
         ["Method", "Parameter", *DATASETS], "llccc", t5_data,
         "Selection counts appear in parentheses (ties favor the reference candidate). FedAvg + NCM inherits FedAvg choices, and local fine-tuning uses fixed settings.",
-        wide=True, section="Table 5 (§4.6)",
+        wide=True, section="Table 6 (§4.5)",
     )
 
-    # Table 6: Main 15-seed comparison
+    # Table 7: Main 15-seed comparison
     t6_data = []
-    main_rows = load_rows("table06_main_results")
+    main_rows = load_rows("table07_main_results")
     for ds in DATASETS:
         t6_data.append(group_row(ds, 9))
         for r in sort_main([x for x in main_rows if x["dataset"] == ds]):
@@ -390,17 +390,17 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         ["Method", "$n$", "Accuracy", "Macro-F1", "Weighted-F1", "New-F1", "Old-F1", "Forgetting", "Client F1"],
         "lrrrrrrrr", t6_data,
         r"Macro-F1 and forgetting report mean $\pm$ sample SD, while remaining columns report means.",
-        wide=True, size="scriptsize", section="Table 6 (§5.1)",
+        wide=True, size="scriptsize", section="Table 7 (§5.1)",
     )
 
-    # Table 7: Paired Wilcoxon-Holm & Friedman tests
+    # Table 8: Paired Wilcoxon-Holm & Friedman tests
     t7_pairs = []
     for ds in DATASETS:
         t7_pairs.append(group_row(ds, 7))
         t7_pairs.extend(
             (METRIC_LABEL[r["metric"]], arm_tex(r["reference"]), r["n"], signed(r["delta_pp"], 2),
              ci_str(r["ci95_low_pp"], r["ci95_high_pp"]), p_value_tex(r["p"]), p_value_tex(r["p_holm"]))
-            for r in load_rows("table07_wilcoxon_holm") if r["dataset"] == ds
+            for r in load_rows("table08_wilcoxon_holm") if r["dataset"] == ds
         )
     add_table(
         "statistical", "statistical", "Per-dataset paired Wilcoxon comparisons against FedACM and cross-dataset Friedman tests across 15 seeds",
@@ -412,16 +412,16 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             ("Friedman test across datasets averaged per seed", panel(
                 ["Metric", "$n$", r"$\chi^2$", "$p$"], "lrrr",
                 [(METRIC_LABEL[r["metric"]], r["n"], num(r["statistic"], 2), p_value_tex(r["p"]))
-                 for r in load_rows("table07_friedman_tests")],
+                 for r in load_rows("table08_friedman_tests")],
             )),
         ],
         r"$\Delta$ denotes FedACM minus reference in percentage points with 95\% bootstrap CIs.",
-        wide=True, size="scriptsize", section="Table 7 (§5.1)",
+        wide=True, size="scriptsize", section="Table 8 (§5.1)",
     )
 
-    # Table 8: Binary IDS metrics
+    # Table 9: Binary IDS metrics
     t8_data = []
-    ids_rows = load_rows("table08_binary_ids_metrics")
+    ids_rows = load_rows("table09_binary_ids_metrics")
     for ds in DATASETS:
         t8_data.append(group_row(ds, 4))
         for r in sort_main([x for x in ids_rows if x["dataset"] == ds]):
@@ -432,26 +432,26 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         r"Final-round benign false positive rate and binary attack recall across 15 seeds (mean $\pm$ SD)",
         ["Method", "$n$", "Benign FPR", "Attack recall"], "lrrr", t8_data,
         r"In RT-IoT2022, benign traffic comprises MQTT\_Publish, Thing\_Speak, and Wipro\_bulb.",
-        size="scriptsize", section="Table 8 (§5.2)",
+        size="scriptsize", section="Table 9 (§5.2)",
     )
 
-    # Table 9: Static & incremental references
-    lookup_ub = {(r["setting"], r["dataset"]): r for r in load_rows("table09_static_references")}
+    # Table 10: Static & incremental references
+    lookup_ub = {(r["setting"], r["dataset"]): r for r in load_rows("table10_static_references")}
     refs = ("Centralized static", "FedAvg static", "FedAvg incremental", "FedACM incremental")
     add_one(
         "upper_bounds", "upper_bounds", r"Static and incremental global macro-F1 references across five seeds (mean $\pm$ SD)",
         ["Setting", *DATASETS], "lccc",
         [(lbl, *(avg_sd(lookup_ub[lbl, d]["mean"], lookup_ub[lbl, d]["sd"]) for d in DATASETS)) for lbl in refs],
         "Centralized static uses 30 epochs, while FedAvg static runs ten rounds in one stage.",
-        section="Table 9 (§5.2)",
+        section="Table 10 (§5.2)",
     )
 
-    # Table 10: Communication & runtime scalability
+    # Table 11: Communication & runtime scalability
     comm_rows = [
         (r["dataset"], r["clients"], arm_tex(r["method"]), grouped_num(r["parameters"], 1),
          num(float(r["downlink_bytes"]) / 1e6, 2), num(float(r["uplink_bytes"]) / 1e6, 2), num(r["total_mb"], 2),
          num(float(r["reextraction_bytes"]) / 1e6, 2), integer(r["memory_bytes"]), num(r["pct_vs_fedavg"], 2))
-        for r in load_rows("table10_communication_cost")
+        for r in load_rows("table11_communication_cost")
     ]
     time_rows = [
         (r["clients"], arm_tex(r["method"]), avg_sd(r["total_seconds"], r["total_seconds_sd"], 2),
@@ -459,7 +459,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
              "fit_seconds", "reextraction_seconds", "model_aggregation_seconds", "memory_update_seconds",
              "client_eval_seconds", "weighted_client_train_seconds", "weighted_client_extract_seconds",
          )))
-        for r in load_rows("table10_runtime_scalability")
+        for r in load_rows("table11_runtime_scalability")
     ]
     add_table(
         "scalability", "scalability",
@@ -475,11 +475,11 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             )),
         ],
         r"Total MB includes re-extraction ($1$~MB$=10^6$ bytes), and Memory reports the final per-client payload. $^a$Client-size-weighted diagnostic phase totals summed across rounds.",
-        wide=True, size="scriptsize", section="Table 10 (§5.3)",
+        wide=True, size="scriptsize", section="Table 11 (§5.3)",
     )
 
-    # Table 11: Component ablations (including No global re-extraction from per-run outputs)
-    abl_rows = load_rows("table11_ablations")
+    # Table 12: Component ablations (including No global re-extraction from per-run outputs)
+    abl_rows = load_rows("table12_ablations")
     t11_data = []
     for ds in DATASETS:
         t11_data.append(group_row(ds, 5))
@@ -515,17 +515,17 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         "ablations", "ablations", r"Component ablations of FedACM (mean $\pm$ SD) and paired macro-F1 differences ($\Delta$, 95\% bootstrap CI)",
         ["Variant", "$n$", "Macro-F1", r"$\Delta$ (pp)", r"95\% CI (pp)"], "lrrrr", t11_data,
         r"$\Delta$ compares each variant against Full on matched seeds. Matched five-seed Full means are 0.5156 (Edge-IIoTset), 0.6949 (RT-IoT2022), and 0.7228 (X-IIoTID).",
-        size="scriptsize", section="Table 11 (§5.4)",
+        size="scriptsize", section="Table 12 (§5.4)",
     )
 
-    # Table 12: RACA factor analysis & federation size
-    factors = load_rows("table12_raca_factors")
+    # Table 13: RACA factor analysis & federation size
+    factors = load_rows("table13_raca_factors")
     flookup = {(r["setting"], r["alpha"]): r for r in factors}
     f_names = list(dict.fromkeys(r["setting"] for r in factors))
     f_data = [(n, *(avg_sd(flookup[n, a]["mean"], flookup[n, a]["sd"], 4) for a in ("0.3", "0.7"))) for n in f_names]
     eco_data = [
         (r["dataset"], r["clients"], r["n"], num(r["full"], 4), num(r["support_only"], 4), signed(100.0 * float(r["delta"]), 2))
-        for r in load_rows("table12_raca_federation_size")
+        for r in load_rows("table13_raca_federation_size")
     ]
     add_table(
         "raca_analysis", "raca_analysis",
@@ -535,19 +535,19 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             (r"Federation size at $\alpha_D=0.3$", panel(["Dataset", "Clients", "$n$", "Full", "Support", r"$\Delta$ (pp)"], "lrrrrr", eco_data)),
         ],
         r"Bottom-panel $\Delta$ denotes Full minus support-only aggregation.",
-        size="scriptsize", section="Table 12 (§5.4)",
+        size="scriptsize", section="Table 13 (§5.4)",
     )
 
-    # Table 13: Zero recurrence (p=0) & exploratory interventions
+    # Table 14: Zero recurrence (p=0) & exploratory interventions
     z_data = [
         (arm_tex(r["method"]), num(r["macro_f1_p035"], 4), avg_sd(r["macro_f1_p0"], r["macro_f1_sd_p0"], 4),
          num(r["old_class_f1_p0"], 4), num(r["new_class_f1_p0"], 4), num(r["mean_forgetting_p0"], 4))
-        for r in load_rows("table13_zero_recurrence_methods")
+        for r in load_rows("table14_zero_recurrence_methods")
     ]
     p_data = [
         (r["exploratory_intervention"], r["p"], avg_sd(r["macro_f1"], r["macro_f1_sd"], 4),
          num(r["old_class_f1"], 4), num(r["new_class_f1"], 4))
-        for r in load_rows("table13_zero_recurrence_probes")
+        for r in load_rows("table14_zero_recurrence_probes")
     ]
     add_table(
         "zero_recurrence", "zero_recurrence", "Effect of global absence of previously introduced classes ($p=0$) on X-IIoTID across five seeds",
@@ -556,15 +556,15 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             ("Exploratory interventions", panel(["Intervention", "$p$", "Macro-F1", "Old F1", "New F1"], "lcccc", p_data)),
         ],
         "Both settings evaluate all seen classes.",
-        size="scriptsize", section="Table 13 (§5.5)",
+        size="scriptsize", section="Table 14 (§5.5)",
     )
 
-    # Table 14 & 15: Heterogeneity & communication budget sweeps
+    # Table 15 & 16: Heterogeneity & communication budget sweeps
     for name, label, caption, src, levels, methods, sec in [
         ("alpha", "alpha", r"Global macro-F1 (mean $\pm$ SD, five seeds) across Dirichlet heterogeneity concentrations $\alpha_D$",
-         "table14_heterogeneity_alpha", ["0.05", "0.3", "1.0"], ("FedACM", "FedProto", "FedAvg"), "Table 14 (§5.5)"),
+         "table15_heterogeneity_alpha", ["0.05", "0.3", "1.0"], ("FedACM", "FedProto", "FedAvg"), "Table 15 (§5.5)"),
         ("rounds", "rounds", r"Global macro-F1 (mean $\pm$ SD, five seeds) across communication budgets per stage",
-         "table15_communication_budget", ["2", "5", "10"], ("FedACM", "FedAvg", "FedProto", "FedProK (adapted)"), "Table 15 (§5.5)"),
+         "table16_communication_budget", ["2", "5", "10"], ("FedACM", "FedAvg", "FedProto", "FedProK (adapted)"), "Table 16 (§5.5)"),
     ]:
         lkp = {(r["dataset"], r["arm"], r["setting"]): r for r in load_rows(src)}
         s_data = []
@@ -752,7 +752,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     header = [
         "% ============================================================================",
-        "% FedACM -- All 22 Empirical LaTeX Tables (Tables 3-15, A.1-A.9)",
+        "% FedACM -- All 22 Empirical LaTeX Tables (Tables 3-4, 6-16, A.1-A.9)",
         "% Generated automatically by scripts/reproduce_tables_and_figures.py",
         "% ============================================================================",
         "",
@@ -900,13 +900,13 @@ def generate_figures(fig_dir: Path) -> list[Path]:
 
     # Fig. 5: Cost breakdown & Pareto frontier
     comp_cost = {r["method"]: r for r in load_rows("tableA5_cost_comparators_10clients")}
-    scale_cost = {(int(r["clients"]), r["method"]): r for r in load_rows("table10_runtime_scalability")}
+    scale_cost = {(int(r["clients"]), r["method"]): r for r in load_rows("table11_runtime_scalability")}
     comm_200 = {
         r["method"]: float(r["total_mb"])
-        for r in load_rows("table10_communication_cost")
+        for r in load_rows("table11_communication_cost")
         if r["dataset"] == "Edge-IIoTset" and int(r["clients"]) == 200
     }
-    main_edge = {r["method"]: r for r in load_rows("table06_main_results") if r["dataset"] == "Edge-IIoTset"}
+    main_edge = {r["method"]: r for r in load_rows("table07_main_results") if r["dataset"] == "Edge-IIoTset"}
     fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(7.15, 3.05), gridspec_kw={"width_ratios": [1.28, 1.0]})
     fig.subplots_adjust(left=0.165, right=0.982, bottom=0.15, top=0.80, wspace=0.31)
     bar_entries = [

@@ -43,7 +43,7 @@ def defaults(dataset: str, arm: str) -> dict[str, Any]:
 
 
 def candidates(dataset: str, arm: str) -> tuple[dict[str, float], ...]:
-    """Matched 3-candidate validation grid (reference, 0.5x, 2x; Table 5)."""
+    """Matched 3-candidate validation grid (reference, 0.5x, 2x; Table 6)."""
     key, center = {
         "full": ("fedprox-mu", defaults(dataset, arm).get("fedprox-mu", 0.01)),
         "simple": ("fedprox-mu", defaults(dataset, arm).get("fedprox-mu", 0.01)),

@@ -36,7 +36,7 @@ This release corresponds strictly to the manuscript and Supplementary Material. 
 │   ├── experiment_matrix.py      Frozen S15/S5 experiment matrix and 3-candidate validation grids
 │   ├── run_experiment.py         Single-run & block runner via deterministic in-process Flower Grid
 │   ├── fcl_suite.py              Flower 1.45 SuperLink + Ray multi-run launcher & log parser
-│   ├── centralized_upper_bound.py Centralized static 30-epoch upper-bound reference (Table 9)
+│   ├── centralized_upper_bound.py Centralized static 30-epoch upper-bound reference (Table 10)
 │   ├── audit_data_and_exposure.py Split-overlap & class-exposure/reassignment audit (Tables A.1–A.2)
 │   ├── verify_equivalence.py     68 bit-exact unit tests (unified CPU backend vs. pure PyTorch)
 │   └── reproduce_tables_and_figures.py Reproduces all 22 empirical tables, statistical tests & 6 figures
@@ -74,10 +74,10 @@ Section, equation, table, and algorithm numbers below refer to the manuscript.
 | Dirichlet non-IID partitioning, Eq. (13) | `task.py::_dirichlet_client_indices` |
 | Macro/weighted/new/old F1, Eqs. (14)–(17) | `task.py::_summarize_eval_metrics` |
 | Forgetting, Eqs. (18)–(19) | `strategy.py::FedACMStrategy.aggregate_evaluate`, `_store_central` |
-| Global vs. client-level evaluation, §4.5 | `task.py::evaluate_global` (`cen_*`) vs. `metrics.py::weighted_average` |
-| Logical tensor wire accounting, §4.5 & §5.3 | `wire.py::record_nbytes`, `strategy.py` |
-| Tabular FedProK & local replay, §4.4 & Supp. §6, §10 | `continual.py::translate_features`, `replay_training_rows`, `refresh_replay` |
-| Shared MLP backbone & hyperparameters, §4.6 | `task.py::TabularFedACM`, `pyproject.toml` |
+| Global vs. client-level evaluation, §4.4 | `task.py::evaluate_global` (`cen_*`) vs. `metrics.py::weighted_average` |
+| Logical tensor wire accounting, §4.4 & §5.3 | `wire.py::record_nbytes`, `strategy.py` |
+| Tabular FedProK & local replay, §4.3 & Supp. §6, §10 | `continual.py::translate_features`, `replay_training_rows`, `refresh_replay` |
+| Shared MLP backbone & hyperparameters, §4.5 & Table 5 | `task.py::TabularFedACM`, `pyproject.toml` |
 
 ---
 
@@ -173,7 +173,7 @@ python scripts/run_experiment.py --dataset rtiot22 --arm full --seed 42 \
 
 ### 2. Direct Flower 1.45.0 CLI (`flwr run` via SuperLink + Ray)
 
-For isolated distributed simulation and wall-clock runtime profiling (as in Table 10 and Table A.5):
+For isolated distributed simulation and wall-clock runtime profiling (as in Table 11 and Table A.5):
 
 ```bash
 export FLWR_HOME="$PWD/.flwr"
@@ -194,7 +194,7 @@ python scripts/fcl_suite.py --dataset rtiot22 --suite main \
   --output-dir outputs/runs/rtiot22-pilot
 ```
 
-### 3. Centralized static reference (Table 9)
+### 3. Centralized static reference (Table 10)
 
 ```bash
 python scripts/centralized_upper_bound.py --dataset rtiot22 --seed 42 --device cpu
@@ -204,7 +204,7 @@ python scripts/centralized_upper_bound.py --dataset rtiot22 --seed 42 --device c
 
 ## Parameters, seeds, and validation protocol
 
-Shared reference defaults (manuscript §4.3, §4.6, and Supplementary Material Table S3):
+Shared reference defaults (manuscript §4.2, §4.5, Table 5, and Supplementary Material Table 3):
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -221,7 +221,7 @@ Shared reference defaults (manuscript §4.3, §4.6, and Supplementary Material T
 | `memory-eta` / `drift-tau` | `0.65` / `1.0` | $\eta$ in Eq. (8), $\tau$ in Eq. (10a) |
 | `raca-alpha` / `raca-epsilon` | `1.0` / `1e-6` | Support exponent $\alpha$, numerical stability $\varepsilon$ |
 
-Dataset-specific RACA exponents and matched three-candidate validation grids (Table 5):
+Dataset-specific RACA exponents and matched three-candidate validation grids (Tables 5–6):
 
 | Dataset | `raca-beta` | `raca-gamma` | `raca-delta` | FedACM / Simple $\mu_{\mathrm{prox}}$ grid (ref.) |
 |---|---:|---:|---:|---|
@@ -232,9 +232,9 @@ Dataset-specific RACA exponents and matched three-candidate validation grids (Ta
 For every tunable method and seed independently, three candidates bracketing its reference parameter ($\times 0.5$, $\times 1$, $\times 2$) are evaluated on the 16% validation split (fitted on the 64% sub-training split), breaking ties in favor of the reference candidate first; the winning setting is then evaluated once on the held-out 20% test split (with preprocessing refitted on the 80% sub-train + validation data). All per-seed scores and selections are recorded in [`artifacts/configs/tuning_selections.json`](artifacts/configs/tuning_selections.json).
 
 **Paired seed schedules** ([`artifacts/configs/seeds.json`](artifacts/configs/seeds.json)):
-- **S15 (15 paired seeds):** `42, 7, 1337, 2025, 2718, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1001` — primary comparison (Table 6, Figs. 2–4), statistical validation (Table 7), binary IDS metrics (Table 8), core ablations (Table 11), exposure audit (Table A.2), and class-level/confusion analyses (Tables A.6–A.9).
-- **S5 (first 5 paired seeds):** `42, 7, 1337, 2025, 2718` — static references (Table 9), communication payload averages (Table 10), secondary ablations (Table 11), RACA factor/scale sweeps (Table 12), zero-recurrence and stability probes (Table 13), heterogeneity and budget sweeps (Tables 14–15, Fig. A.1), focused controls (Table A.3), and prototype diagnostics (Table A.4, Fig. A.2).
-- **Seed 42 (3 serial repetitions):** canonical duplicate split audit (Table A.1) and isolated CPU runtime profiling on Edge-IIoTset with 8 workers and 1 thread/client (Table 10, Table A.5, Fig. 5).
+- **S15 (15 paired seeds):** `42, 7, 1337, 2025, 2718, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1001` — primary comparison (Table 7, Figs. 2–4), statistical validation (Table 8), binary IDS metrics (Table 9), core ablations (Table 12), exposure audit (Table A.2), and class-level/confusion analyses (Tables A.6–A.9).
+- **S5 (first 5 paired seeds):** `42, 7, 1337, 2025, 2718` — static references (Table 10), communication payload averages (Table 11), secondary ablations (Table 12), RACA factor/scale sweeps (Table 13), zero-recurrence and stability probes (Table 14), heterogeneity and budget sweeps (Tables 15–16, Fig. A.1), focused controls (Table A.3), and prototype diagnostics (Table A.4, Fig. A.2).
+- **Seed 42 (3 serial repetitions):** canonical duplicate split audit (Table A.1) and isolated CPU runtime profiling on Edge-IIoTset with 8 workers and 1 thread/client (Table 11, Table A.5, Fig. 5).
 
 See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for the complete artifact inventory and table-by-table reproduction commands.
 
