@@ -1,0 +1,25 @@
+{
+  "rtiot22": {
+    "file": "rtiot22/RT_IOT2022.csv",
+    "bytes": 54781794,
+    "sha256": "956956c09c1764584fa08acd0f6876475626bcedcd6a6b1f8c492c2e9a2089ea",
+    "release": "https://archive.ics.uci.edu/dataset/942/rt-iot2022",
+    "verification": "matches published CSV SHA-256"
+  },
+  "xiiotid": {
+    "file": "xiiotid/X-IIoTID dataset.csv",
+    "bytes": 355308902,
+    "sha256": "7b9290057ee42e784da3c0d84b781815502c9205c74175c96374e71a5ffd98a0",
+    "release": "https://www.kaggle.com/datasets/munaalhawawreh/xiiotid-iiot-intrusion-dataset",
+    "verification": "matches published CSV SHA-256"
+  },
+  "edgeiiot": {
+    "file": "edgeiiot/DNN-EdgeIIoT-dataset.csv",
+    "bytes": 1217413981,
+    "sha256": "1d3ef6c7cc22784a528a117f1158f5cad750273679437e18a39c360ee6b79fd7",
+    "release": "https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot",
+    "version": 5,
+    "member": "Edge-IIoTset dataset/Selected dataset for ML and DL/DNN-EdgeIIoT-dataset.csv",
+    "verification": "extracted from the author's ZIP with CRC validation"
+  }
+}

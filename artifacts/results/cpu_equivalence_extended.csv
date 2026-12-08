@@ -1,0 +1,29 @@
+suite,dataset,case,description,seed,clients,rounds,batch_size,ref_seconds,opt_seconds,identical_metrics_and_bytes,num_mismatches,max_abs_diff
+e2e_archived,rtiot22,main__full__seed7,"FedACM full (seed 7, confusion+head)",7,10,10,64,49.83,3.55,True,0,0.0
+e2e_archived,rtiot22,main__simple__seed42,FedACM Simple (no RACA/drift),42,10,10,64,50.27,3.13,True,0,0.0
+e2e_archived,rtiot22,main__fedavg__seed42,FedAvg + NCM control,42,10,10,64,23.54,3.83,True,0,0.0
+e2e_archived,rtiot22,main__fedprok__seed42,FedProK feature replay,42,10,10,64,25.33,3.47,True,0,0.0
+e2e_archived,rtiot22,main__fedproto__seed42,FedProto alignment,42,10,10,64,27.85,2.33,True,0,0.0
+e2e_archived,rtiot22,main__fedprox__seed42,FedProx proximal,42,10,10,64,31.03,3.18,True,0,0.0
+e2e_archived,rtiot22,main__lwf__seed42,LwF knowledge distillation,42,10,10,64,28.07,2.16,True,0,0.0
+e2e_archived,rtiot22,main__ewc__seed42,EWC Fisher penalty,42,10,10,64,29.18,2.42,True,0,0.0
+e2e_archived,rtiot22,main__local__seed42,Local fine-tuning (stateful clients),42,10,10,64,23.92,2.42,True,0,0.0
+e2e_archived,rtiot22,alpha-0.05__full__seed7,FedACM extreme Dirichlet alpha=0.05 (seed 7),7,10,10,64,20.46,2.52,True,0,0.0
+e2e_archived,xiiotid,main__full__seed1337,"FedACM full (seed 1337, confusion+head)",1337,10,10,64,139.23,17.51,True,0,0.0
+e2e_archived,xiiotid,main__ewc__seed7,EWC (seed 7),7,10,10,64,158.97,17.33,True,0,0.0
+e2e_archived,xiiotid,main__lwf__seed7,LwF (seed 7),7,10,10,64,74.43,14.34,True,0,0.0
+e2e_archived,xiiotid,main__fedproto__seed7,FedProto (seed 7),7,10,10,64,140.08,16.33,True,0,0.0
+e2e_archived,xiiotid,main__fedprox__seed7,FedProx (seed 7),7,10,10,64,92.38,14.14,True,0,0.0
+e2e_archived,xiiotid,main__fedprok__seed7,FedProK (seed 7),7,10,10,64,146.42,13.84,True,0,0.0
+e2e_archived,xiiotid,masked__full__seed42,FedACM Mask-CE (mask-training-ce=true),42,10,10,64,196.83,24.24,True,0,0.0
+e2e_archived,xiiotid,masked__fedavg__seed42,FedAvg Mask-CE (mask-training-ce=true),42,10,10,64,222.45,21.66,True,0,0.0
+e2e_archived,xiiotid,absence__full__seed42,"FedACM zero recurrence (p=0, diagnostics)",42,10,10,64,173.87,8.91,True,0,0.0
+e2e_archived,xiiotid,replay__fedavg__seed42,FedAvg + raw replay (cap=20),42,10,10,64,189.68,17.21,True,0,0.0
+e2e_archived,xiiotid,singleton__full__seed42,FedACM singleton alpha=0.05 + diagnostics,42,10,10,64,217.0,23.94,True,0,0.0
+e2e_archived,xiiotid,noise__full__seed42,FedACM noisy concepts + diagnostics,42,10,10,64,224.82,23.95,True,0,0.0
+e2e_archived,edgeiiot,main__full__seed7,"FedACM full (seed 7, confusion+head)",7,10,10,64,775.51,41.85,True,0,0.0
+e2e_archived,edgeiiot,main__ewc__seed42,EWC (Edge-IIoTset 2.22M rows),42,10,10,64,253.7,36.97,True,0,0.0
+e2e_archived,edgeiiot,main__lwf__seed42,LwF (Edge-IIoTset 2.22M rows),42,10,10,64,511.81,37.53,True,0,0.0
+e2e_archived,edgeiiot,main__fedproto__seed42,FedProto (Edge-IIoTset 2.22M rows),42,10,10,64,245.71,36.03,True,0,0.0
+e2e_archived,edgeiiot,alpha-0.05__full__seed42,FedACM extreme Dirichlet alpha=0.05,42,10,10,64,546.6,51.09,True,0,0.0
+e2e_large_batch,rtiot22,largebatch512__full__seed42,FedACM batch-size=512 (>256 PyTorch fallback vs pure PyTorch),42,10,5,512,4.22,4.21,True,0,0.0

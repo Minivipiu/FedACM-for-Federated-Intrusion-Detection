@@ -1,0 +1,84 @@
+# Reproducibility Guide (FedACM v2.0.0)
+
+This guide maps every artifact, script, and reported table or figure in the manuscript and Supplementary Material to concrete verification commands.
+
+## 1. Artifact inventory (no dataset download required)
+
+| Artifact path | Contents |
+|---|---|
+| [`artifacts/datasets/sources.json`](artifacts/datasets/sources.json) | Exact source CSV names, byte sizes, release URLs, versions, and SHA-256 digests |
+| [`artifacts/manifests/`](artifacts/manifests/) | All 95 preprocessing `metadata.json` manifests (3 datasets × 15 seeds × `{test, validation}` + X-IIoTID 5 seeds × `stage1`), recording schema exclusions, medians, missingness indicators, one-hot categories, scaler parameters, retained feature lists, split row/class counts, overlap counts, and NumPy array SHA-256s |
+| [`artifacts/splits/`](artifacts/splits/) | Exact 0/1/2 split assignments (`0`=sub-train, `1`=validation, `2`=test) for all 45 dataset-seed combinations, 2-bit packed into `{edgeiiot,rtiot22,xiiotid}_splits.npz` |
+| [`artifacts/configs/seeds.json`](artifacts/configs/seeds.json) | Paired seed schedules (S15, S5, seed 42), block mappings, and matched validation grids |
+| [`artifacts/configs/tuning_selections.json`](artifacts/configs/tuning_selections.json) | Complete validation macro-F1 scores and selected hyperparameter candidates for all 8 tunable methods × 3 datasets × 15 seeds |
+| [`artifacts/configs/run_configurations.csv.gz`](artifacts/configs/run_configurations.csv.gz) | Sanitized effective `run_config` JSON for every campaign run |
+| [`artifacts/results/resultados_por_corrida.csv`](artifacts/results/resultados_por_corrida.csv) | Final-round evaluation metrics for every campaign run |
+| [`artifacts/results/metricas_por_ronda.csv`](artifacts/results/metricas_por_ronda.csv) | Per-round metrics across all runs |
+| [`artifacts/results/metricas_por_clase_y_ronda.csv.gz`](artifacts/results/metricas_por_clase_y_ronda.csv.gz) | Per-class, per-round F1/recall/support trajectories |
+| [`artifacts/results/matrices_de_confusion.csv.gz`](artifacts/results/matrices_de_confusion.csv.gz) | Raw unnormalized per-seed confusion matrices across methods and rounds |
+| [`artifacts/results/operacion_por_clase.csv`](artifacts/results/operacion_por_clase.csv) | Per-class TP, FP, FN, recall, and F1 counts |
+| [`artifacts/results/diagnosticos_prototipos.csv`](artifacts/results/diagnosticos_prototipos.csv) | Latent $\ell_2$ geometry, entropy–error correlations, and RACA singleton weight shares (X-IIoTID) |
+| [`artifacts/results/reutilizacion_y_exposicion.csv`](artifacts/results/reutilizacion_y_exposicion.csv) | Stage-wise record reuse, global absence, and client reassignment audit |
+| [`artifacts/results/cpu_equivalence_extended.csv`](artifacts/results/cpu_equivalence_extended.csv) | Bit-exact equivalence audit of the unified CPU backend (68 unit tests + 28 full runs) |
+
+## 2. Fast verification from archived artifacts (~15 seconds)
+
+```bash
+# 1. Verify all 45 split index archives against manifest SHA-256 digests and split row counts
+python data_preparation/unpack_splits.py --verify
+
+# 2. Verify bit-exact equivalence (68 unit tests, max_abs_diff = 0.0) of the unified CPU backend vs. pure PyTorch
+python scripts/verify_equivalence.py
+
+# 3. Verify Macro/Old/New identities, recompute Wilcoxon-Holm/bootstrap/Friedman tests,
+#    and regenerate all 22 empirical LaTeX tables and all 6 empirical PDF figures
+python scripts/reproduce_tables_and_figures.py --output-dir outputs/reproduced
+```
+
+## 3. Manuscript table and figure mapping
+
+| Manuscript element | Source artifact(s) | Reproduction command / block |
+|---|---|---|
+| Table 3 (Datasets & widths) | `artifacts/results/tabla03_datasets.csv`, `artifacts/manifests/` | `scripts/reproduce_tables_and_figures.py` |
+| Table 4 (Class schedule & supports) | `artifacts/results/tabla04_calendario.csv` | `scripts/reproduce_tables_and_figures.py` |
+| Table 5 (Validation grids & selections) | `artifacts/results/tabla05_validacion.csv`, `artifacts/configs/tuning_selections.json` | `--block tune` (`scripts/run_experiment.py`) |
+| Table 6, Figs. 2–4 (Main 15-seed benchmark) | `tabla06_principal.csv`, `resultados_por_corrida.csv`, `figura02..04*.csv` | `--block main --use-tuned` |
+| Table 7 (Wilcoxon–Holm & Friedman) | `resultados_por_corrida.csv`, `tabla07_pareada.csv`, `tabla07_friedman.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` |
+| Table 8 (Benign FPR & attack recall) | `nuevas_metricas_ids.csv`, `matrices_de_confusion.csv.gz` | `--block main --use-tuned` |
+| Table 9 (Static upper bounds) | `tabla08_referencias.csv` | `--block static --use-tuned` & `centralized_upper_bound.py` |
+| Table 10, Table A.5, Fig. 5 (Cost & scalability) | `tabla09_comunicacion.csv`, `tabla09_tiempos.csv`, `tiempos_comparadores_10_clientes.csv` | `fcl_suite.py --cpu-optimized` (8 workers, 1 thread/client, seed 42) |
+| Table 11 (Component ablations) | `tabla10_ablaciones.csv`, `resultados_por_corrida.csv` | `--block ablation --use-tuned` (`submitted` = No global re-extraction) |
+| Table 12 (RACA factors & 10/50/100 clients) | `tabla12_factores_raca.csv`, `tabla12_ecosistema_clientes.csv` | `--block raca --use-tuned` |
+| Table 13 (Zero recurrence & probes) | `recurrencia_comparadores.csv`, `recurrencia_pilotos.csv` | `--block absence` & `--block probe` on `xiiotid` |
+| Table 14 (Dirichlet heterogeneity $\alpha_D$) | `tabla11_heterogeneidad.csv` | `--block alpha --use-tuned` |
+| Table 15, Fig. A.1 (Communication budgets) | `tabla13_presupuesto.csv`, `figura_curvas_por_ronda.csv` | `--block rounds --use-tuned` |
+| Table A.1 & A.2 (Split & exposure audits) | `artifacts/manifests/*/seed-42/test/metadata.json`, `reutilizacion_y_exposicion.csv` | `scripts/audit_data_and_exposure.py` |
+| Table A.3 (Matched 5-seed controls) | `nuevos_controles_pareados.csv` | `--block order`, `replay`, `stage1`, `masked`, `absence`, `singleton`, `noise` |
+| Table A.4, Fig. A.2 (Prototype diagnostics) | `diagnosticos_prototipos.csv` | `--block geometry`, `singleton`, `noise` (`prototype-diagnostics=true`) |
+| Tables A.6–A.9 (Per-class & confusion) | `operacion_por_clase.csv`, `matrices_de_confusion.csv.gz` | `--block main --use-tuned` (`capture-confusion=true`) |
+
+## 4. Re-running experiments from raw CSVs
+
+1. Download the three public CSVs and verify paths against `artifacts/datasets/sources.json`.
+2. Materialize the desired seeds and profiles:
+   ```bash
+   python data_preparation/prepare_datasets.py --dataset rtiot22 --seeds 42
+   ```
+3. Inspect any planned matrix block before running (`--dry-run`):
+   ```bash
+   python scripts/run_experiment.py --dataset rtiot22 --block main --seeds 42 --use-tuned --dry-run
+   ```
+4. Execute a run or block:
+   ```bash
+   python scripts/run_experiment.py --dataset rtiot22 --arm full --seed 42 --use-tuned
+   ```
+5. Optionally audit prepared splits and stage-wise exposure directly:
+   ```bash
+   python scripts/audit_data_and_exposure.py --datasets rtiot22 --seeds 42 --output-dir outputs/audits
+   ```
+
+## 5. Notes on determinism and hardware portability
+
+- **CPU backend equivalence:** On x86-64 Linux with `g++` and AVX-512/BMI2, `fedacm_ids/_fast_cpu.py` matches standard PyTorch float32 CPU execution bit-for-bit (`max_abs_diff = 0.0` across 68 unit tests and 28 full 10-round simulations documented in `artifacts/results/cpu_equivalence_extended.csv`). On machines without AVX-512 or `g++`, the code automatically executes the identical PyTorch fallback.
+- **Cross-hardware reproducibility:** Exact floating-point bitwise agreement can vary slightly across distinct CPU instruction sets, BLAS libraries, GPU architectures, or PyTorch major versions; run-to-run variability is captured by the 15-seed and 5-seed sample standard deviations and bootstrap confidence intervals reported in the manuscript.
+- **Wall-clock timings:** Simulated runtime tables (Table 10, Table A.5) were measured on an AMD Ryzen AI 9 HX 370 (12 cores / 24 threads, 32 GB RAM, Ubuntu 24.04 LTS, Python 3.12.3, Flower 1.45.0, Ray 2.56.0, PyTorch 2.14.1) using 8 Ray CPU workers and 1 thread per client; absolute wall-clock seconds will scale with host hardware.

@@ -1,43 +1,22 @@
-"""Server-side aggregation: model stream and Attack Concept Memory stream.
-
-Keeps the two coupled global states of the method: the shared encoder, aggregated
-by sample-weighted averaging, and the Attack Concept Memory, updated class by class
-with Reliability-Aware Concept Aggregation, Eqs. (5)-(7), and then realigned with
-the evolving latent space by drift compensation, Eqs. (8)-(10).
-
-Both are broadcast together: the first ``num_model_params`` arrays are the model,
-the remaining seven the memory (class ids, prototypes, supports, dispersions,
-uncertainties, reliabilities, ages). The strategy also accumulates the runtime and
-communication metrics of Section 4.5 and the forgetting score of Eqs. (17)-(18).
-"""
-
 from __future__ import annotations
 
+import json
 import time
-
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import Sequence
 
 import numpy as np
 
-from flwr.common import (
-    EvaluateIns,
-    EvaluateRes,
-    FitIns,
-    FitRes,
-    MetricsAggregationFn,
-    NDArrays,
-    Parameters,
-    Scalar,
-    ndarrays_to_parameters,
-    parameters_to_ndarrays,
-)
-from flwr.server.client_manager import ClientManager
-from flwr.server.client_proxy import ClientProxy
-from flwr.server.strategy import FedAvg
+from flwr.app import ArrayRecord, ConfigRecord, Message, MetricRecord, RecordDict
+from flwr.serverapp import Grid
+from flwr.serverapp.strategy import Strategy
+from flwr.serverapp.strategy.strategy_utils import sample_nodes
 
 from fedacm_ids.config import MethodSettings
+from fedacm_ids.metrics import weighted_average
 from fedacm_ids.task import known_classes_until_stage, new_classes_for_stage
+from fedacm_ids.wire import EVIDENCE_KEYS, MEMORY_KEYS, PROTOTYPE_KEYS, pack_arrays, record_nbytes, unpack_arrays
 
 
 @dataclass
@@ -46,9 +25,11 @@ class ConceptEvidence:
     support: float
     dispersion: float
     uncertainty: float
+    global_prototype: np.ndarray | None = None
+    previous_prototype: np.ndarray | None = None
 
 
-class FedACMStrategy(FedAvg):
+class FedACMStrategy(Strategy):
     """Generic strategy for baselines and FedACM variants.
 
     The encoder is aggregated with a FedAvg-like weighted average. FedProx is
@@ -59,13 +40,13 @@ class FedACMStrategy(FedAvg):
     def __init__(
         self,
         *,
-        initial_parameters: Optional[Parameters],
+        initial_model: ArrayRecord,
+        min_available_clients: int,
         class_stages: Sequence[Sequence[int]],
         rounds_per_stage: int,
         local_epochs: int,
         learning_rate: float,
         batch_size: int,
-        num_model_params: int,
         embedding_dim: int,
         num_classes: int,
         settings: MethodSettings,
@@ -85,25 +66,37 @@ class FedACMStrategy(FedAvg):
         memory_eta: float,
         drift_tau: float = 1.0,
         centralized_eval_fn=None,
-        fit_metrics_aggregation_fn: Optional[MetricsAggregationFn] = None,
-        evaluate_metrics_aggregation_fn: Optional[MetricsAggregationFn] = None,
-        **kwargs,
+        prototype_extraction: str = "global",
+        ncm_control: bool = False,
+        capture_head: bool = False,
+        diagnostics: bool = False,
+        noise_seed: int | None = None,
+        freeze_encoder_after_stage1: bool = False,
+        same_record_drift: bool = False,
     ) -> None:
-        super().__init__(
-            initial_parameters=initial_parameters,
-            fit_metrics_aggregation_fn=fit_metrics_aggregation_fn,
-            evaluate_metrics_aggregation_fn=evaluate_metrics_aggregation_fn,
-            **kwargs,
-        )
+        super().__init__()
+        self.min_available_clients = min_available_clients
         self.class_stages = tuple(tuple(int(c) for c in group) for group in class_stages)
         self.rounds_per_stage = max(1, int(rounds_per_stage))
         self.local_epochs = int(local_epochs)
         self.learning_rate = float(learning_rate)
         self.batch_size = int(batch_size)
-        self.num_model_params = int(num_model_params)
         self.embedding_dim = int(embedding_dim)
         self.num_classes = int(num_classes)
         self.settings = settings
+        if prototype_extraction not in {"local", "global"}:
+            raise ValueError("prototype-extraction must be 'local' or 'global'")
+        self.use_global_prototypes = (
+            prototype_extraction == "global" and settings.method == "fedacm" and settings.use_memory
+            and settings.aggregate_model
+        )
+        self.use_ncm_control = ncm_control and settings.method == "fedavg"
+        self.capture_head = capture_head and settings.method == "fedacm" and settings.inference_mode == "prototype"
+        self.ncm_memory: dict[int, np.ndarray] = {}
+        self.diagnostics = diagnostics
+        self.noise_seed = noise_seed
+        self.freeze_encoder_after_stage1 = bool(freeze_encoder_after_stage1)
+        self.same_record_drift = bool(same_record_drift)
         self.fedprox_mu = float(fedprox_mu)
         self.lambda_proto = float(lambda_proto)
         self.lambda_margin = float(lambda_margin)
@@ -121,26 +114,32 @@ class FedACMStrategy(FedAvg):
         self.drift_tau = float(drift_tau)
         self.use_drift_compensation = bool(settings.use_drift_compensation)
         self.centralized_eval_fn = centralized_eval_fn
-        self.memory: Dict[int, dict[str, float | np.ndarray]] = {}
-        self.best_f1_by_class: Dict[int, float] = {}
-        self.best_cen_f1_by_class: Dict[int, float] = {}
-        self.current_model_arrays = (
-            parameters_to_ndarrays(initial_parameters) if initial_parameters is not None else []
-        )
+        self.memory: dict[int, dict[str, float | np.ndarray]] = {}
+        self.best_f1_by_class: dict[int, float] = {}
+        self.best_cen_f1_by_class: dict[int, float] = {}
+        self.best_alternative_f1: dict[int, float] = {}
+        self.model_keys = tuple(initial_model)
+        self.current_model = initial_model
+        self.current_model_arrays = unpack_arrays(initial_model, self.model_keys)
 
-        self.fit_round_started_at: Dict[int, float] = {}
-        self.evaluate_round_started_at: Dict[int, float] = {}
-        self.fit_downlink_bytes_by_round: Dict[int, int] = {}
-        self.evaluate_downlink_bytes_by_round: Dict[int, int] = {}
+        self.fit_round_started_at: dict[int, float] = {}
+        self.evaluate_round_started_at: dict[int, float] = {}
+        self.fit_downlink_bytes_by_round: dict[int, int] = {}
+        self.evaluate_downlink_bytes_by_round: dict[int, int] = {}
         self.cumulative_fit_seconds = 0.0
+        self.cumulative_reextract_seconds = 0.0
         self.cumulative_evaluate_seconds = 0.0
         self.cumulative_downlink_bytes = 0
         self.cumulative_uplink_bytes = 0
+        self._node_last_examples: dict[int, int] = {}
+
+    def summary(self) -> None:
         print(
             "[FedACM] Strategy ready: "
             f"method={self.settings.method}, memory={self.settings.memory_aggregation}, "
             f"inference={self.settings.inference_mode}, stages={len(self.class_stages)}, "
-            f"rounds/stage={self.rounds_per_stage}"
+            f"rounds/stage={self.rounds_per_stage}, "
+            f"prototype-extraction={'global' if self.use_global_prototypes else 'local'}"
         )
 
     def _stage_for_round(self, server_round: int) -> int:
@@ -149,7 +148,7 @@ class FedACMStrategy(FedAvg):
             len(self.class_stages) - 1,
         )
 
-    def _round_config(self, server_round: int) -> dict[str, Scalar]:
+    def _round_config(self, server_round: int) -> dict[str, bool | str | float | int]:
         stage = self._stage_for_round(server_round)
         return {
             "method": self.settings.method,
@@ -158,7 +157,6 @@ class FedACMStrategy(FedAvg):
             "local_epochs": int(self.local_epochs),
             "learning_rate": float(self.learning_rate),
             "batch_size": int(self.batch_size),
-            "num_model_params": int(self.num_model_params),
             "embedding_dim": int(self.embedding_dim),
             "num_classes": int(self.num_classes),
             "collect_concepts": bool(self.settings.collect_concepts),
@@ -176,7 +174,7 @@ class FedACMStrategy(FedAvg):
             "ewc_max_batches": int(self.ewc_max_batches),
         }
 
-    def _memory_ndarrays(self) -> NDArrays:
+    def _memory_ndarrays(self) -> list[np.ndarray]:
         if not self.settings.use_memory or not self.memory:
             return [
                 np.array([], dtype=np.int64),
@@ -197,142 +195,279 @@ class FedACMStrategy(FedAvg):
         ages = np.array([self.memory[int(c)]["age"] for c in class_ids], dtype=np.float32)
         return [class_ids, prototypes, supports, dispersions, uncertainties, reliabilities, ages]
 
-    def _parameters_with_memory(self, parameters: Parameters) -> Parameters:
-        model_arrays = parameters_to_ndarrays(parameters)
-        return ndarrays_to_parameters(model_arrays + self._memory_ndarrays())
+    def _configure_messages(
+        self, server_round: int, arrays: ArrayRecord, config: ConfigRecord, grid: Grid, phase: str
+    ) -> tuple[list[Message], int]:
+        # The reference protocol selects every available client for both phases.
+        _, client_ids = sample_nodes(grid, self.min_available_clients, sample_size=0)
+        if phase == "train" and self._node_last_examples:
+            # Schedule largest known clients first (LPT) to reduce straggler tail latency.
+            # Aggregation sorts replies by partition_id, so numerical results are invariant.
+            client_ids = sorted(client_ids, key=lambda n: self._node_last_examples.get(n, 0), reverse=True)
+        memory_arrays = self._memory_ndarrays()
+        content = RecordDict({
+            "model": arrays,
+            "memory": pack_arrays(MEMORY_KEYS, memory_arrays),
+            "config": ConfigRecord({**config, **self._round_config(server_round)}),
+        })
+        ncm_bytes = 0
+        if phase == "evaluate" and self.use_ncm_control:
+            classes, prototypes = self._ncm_arrays()
+            ncm_record = pack_arrays(("class_ids", "prototypes"), (classes, prototypes))
+            content["ncm"] = ncm_record
+            ncm_bytes = record_nbytes(ncm_record)
+        messages = [Message(content, node, phase, group_id=str(server_round)) for node in client_ids]
+        payload_bytes = record_nbytes(arrays) + sum(array.nbytes for array in memory_arrays) + ncm_bytes
+        return messages, payload_bytes * len(messages)
 
-    @staticmethod
-    def _arrays_nbytes(arrays: Sequence[np.ndarray]) -> int:
-        return int(sum(array.nbytes for array in arrays))
-
-    def _parameters_nbytes(self, parameters: Parameters) -> int:
-        return self._arrays_nbytes(parameters_to_ndarrays(parameters))
-
-    def configure_fit(
-        self,
-        server_round: int,
-        parameters: Parameters,
-        client_manager: ClientManager,
-    ) -> List[Tuple[ClientProxy, FitIns]]:
-        self.current_model_arrays = parameters_to_ndarrays(parameters)
-        sample_size, min_num_clients = self.num_fit_clients(client_manager.num_available())
-        clients = client_manager.sample(
-            num_clients=sample_size,
-            min_num_clients=min_num_clients,
-        )
-        payload = self._parameters_with_memory(parameters)
-        downlink_bytes = self._parameters_nbytes(payload) * len(clients)
-        self.fit_downlink_bytes_by_round[server_round] = int(downlink_bytes)
-        self.cumulative_downlink_bytes += int(downlink_bytes)
+    def configure_train(
+        self, server_round: int, arrays: ArrayRecord, config: ConfigRecord, grid: Grid
+    ) -> list[Message]:
+        if arrays is not self.current_model:
+            self.current_model = arrays
+            self.current_model_arrays = unpack_arrays(arrays, self.model_keys)
+        messages, downlink_bytes = self._configure_messages(server_round, arrays, config, grid, "train")
+        self.fit_downlink_bytes_by_round[server_round] = downlink_bytes
+        self.cumulative_downlink_bytes += downlink_bytes
         self.fit_round_started_at[server_round] = time.perf_counter()
-        fit_ins = FitIns(payload, self._round_config(server_round))
-        stage = self._stage_for_round(server_round)
-        print(
-            f"[FedACM] Round {server_round} stage {stage}: method={self.settings.method}, "
-            f"fit_clients={len(clients)}, memory={len(self.memory)}"
-        )
-        return [(client, fit_ins) for client in clients]
+        return messages
 
     def configure_evaluate(
-        self,
-        server_round: int,
-        parameters: Parameters,
-        client_manager: ClientManager,
-    ) -> List[Tuple[ClientProxy, EvaluateIns]]:
-        if self.fraction_evaluate == 0.0:
-            return []
-
-        sample_size, min_num_clients = self.num_evaluation_clients(client_manager.num_available())
-        clients = client_manager.sample(
-            num_clients=sample_size,
-            min_num_clients=min_num_clients,
-        )
-        payload = self._parameters_with_memory(parameters)
-        downlink_bytes = self._parameters_nbytes(payload) * len(clients)
-        self.evaluate_downlink_bytes_by_round[server_round] = int(downlink_bytes)
-        self.cumulative_downlink_bytes += int(downlink_bytes)
+        self, server_round: int, arrays: ArrayRecord, config: ConfigRecord, grid: Grid
+    ) -> list[Message]:
+        messages, downlink_bytes = self._configure_messages(server_round, arrays, config, grid, "evaluate")
+        self.evaluate_downlink_bytes_by_round[server_round] = downlink_bytes
+        self.cumulative_downlink_bytes += downlink_bytes
         self.evaluate_round_started_at[server_round] = time.perf_counter()
-        evaluate_ins = EvaluateIns(
-            payload,
-            self._round_config(server_round),
-        )
-        return [(client, evaluate_ins) for client in clients]
+        return messages
 
-    def aggregate_fit(
-        self,
-        server_round: int,
-        results: List[Tuple[ClientProxy, FitRes]],
-        failures: List[Union[Tuple[ClientProxy, FitRes], BaseException]],
-    ) -> Tuple[Optional[Parameters], Dict[str, Scalar]]:
-        if not results:
-            return None, {}
+    @staticmethod
+    def _successful_replies(replies: Iterable[Message]) -> tuple[list[RecordDict], int]:
+        contents = []
+        failures = 0
+        for reply in replies:
+            if reply.has_error():
+                failures += 1
+                print(f"[FedACM] Client {reply.metadata.src_node_id}: {reply.error.reason}")
+            else:
+                contents.append(reply.content)
+        # A stable partition order keeps float32 reductions independent of arrival time.
+        contents.sort(key=lambda content: content.metric_records["metrics"]["partition_id"])
+        return contents, failures
 
-        weights_results: list[tuple[NDArrays, float]] = []
+    @staticmethod
+    def _weighted_metrics(results: list[RecordDict]) -> dict[str, float]:
+        metrics = []
+        losses = []
+        for content in results:
+            values = dict(content.metric_records["metrics"])
+            count = int(values.pop("num_examples"))
+            values.pop("partition_id")
+            if "loss" in values:
+                losses.append((count, float(values.pop("loss"))))
+            metrics.append((count, values))
+        aggregated = weighted_average(metrics)
+        # Match the separate loss reduction in Flower's original FedAvg.
+        loss_examples = sum(count for count, _ in losses)
+        if loss_examples:
+            aggregated["loss"] = sum(count * loss for count, loss in losses) / loss_examples
+        return aggregated
+
+    def aggregate_train(
+        self, server_round: int, replies: Iterable[Message]
+    ) -> tuple[ArrayRecord | None, MetricRecord]:
+        reply_list = list(replies)
+        for reply in reply_list:
+            if not reply.has_error():
+                self._node_last_examples[reply.metadata.src_node_id] = int(
+                    reply.content.metric_records["metrics"].get("num_examples", 0)
+                )
+        results, failures = self._successful_replies(reply_list)
+        self.active_round = server_round
+        weights_results = []
         evidence_by_class: dict[int, list[ConceptEvidence]] = {}
+        fit_uplink_bytes = 0
 
-        for _, fit_res in results:
-            arrays = parameters_to_ndarrays(fit_res.parameters)
-            model_arrays = arrays[: self.num_model_params]
-            concept_arrays = arrays[self.num_model_params :]
-            model_weight = self._model_weight(fit_res.num_examples, concept_arrays)
-            weights_results.append((model_arrays, model_weight))
-            self._collect_evidence(concept_arrays, evidence_by_class)
+        for result in results:
+            model_arrays = unpack_arrays(result.array_records["model"], self.model_keys)
+            evidence = result.array_records["evidence"]
+            concept_arrays = unpack_arrays(evidence, EVIDENCE_KEYS) if evidence else []
+            fit_uplink_bytes += sum(array.nbytes for array in model_arrays + concept_arrays)
+            num_examples = int(result.metric_records["metrics"]["num_examples"])
+            weights_results.append((model_arrays, self._model_weight(num_examples, concept_arrays)))
+            if not self.use_global_prototypes:
+                self._perturb_prototypes(concept_arrays, result.metric_records["metrics"]["partition_id"])
+                self._collect_evidence(concept_arrays, evidence_by_class)
 
         fit_started_at = self.fit_round_started_at.pop(server_round, None)
         fit_seconds = 0.0 if fit_started_at is None else time.perf_counter() - fit_started_at
         fit_downlink_bytes = self.fit_downlink_bytes_by_round.pop(server_round, 0)
-        fit_uplink_bytes = int(sum(self._parameters_nbytes(fit_res.parameters) for _, fit_res in results))
-        self.cumulative_fit_seconds += float(fit_seconds)
-        self.cumulative_uplink_bytes += int(fit_uplink_bytes)
-        if self.settings.aggregate_model:
-            aggregated_model = self._aggregate_weighted(weights_results)
-            self.current_model_arrays = aggregated_model
-        else:
-            aggregated_model = self.current_model_arrays
-
-        if self.settings.use_memory and self.settings.memory_aggregation != "none":
+        self.cumulative_fit_seconds += fit_seconds
+        self.cumulative_uplink_bytes += fit_uplink_bytes
+        aggregation_started = time.perf_counter()
+        if self.settings.aggregate_model and any(weight > 0 for _, weight in weights_results):
+            next_arrays = self._aggregate_weighted(weights_results)
+            if self.freeze_encoder_after_stage1 and self._stage_for_round(server_round) > 0:
+                for index, key in enumerate(self.model_keys):
+                    if key.startswith("encoder."):
+                        next_arrays[index] = self.current_model_arrays[index]
+            self.current_model_arrays = next_arrays
+            self.current_model = pack_arrays(self.model_keys, self.current_model_arrays)
+        model_seconds = time.perf_counter() - aggregation_started
+        memory_started = time.perf_counter()
+        if results and self.settings.use_memory and self.settings.memory_aggregation != "none" and not self.use_global_prototypes:
             self._update_memory(evidence_by_class)
 
-        metrics_aggregated: Dict[str, Scalar] = {}
-        if self.fit_metrics_aggregation_fn is not None:
-            fit_metrics = [(res.num_examples, res.metrics) for _, res in results]
-            metrics_aggregated = self.fit_metrics_aggregation_fn(fit_metrics)
-
         stage = self._stage_for_round(server_round)
-        metrics_aggregated["stage"] = int(stage)
-        metrics_aggregated["memory_size"] = int(len(self.memory))
-        metrics_aggregated["new_classes"] = int(len(new_classes_for_stage(self.class_stages, stage)))
-        metrics_aggregated["aggregation_failures"] = int(len(failures))
-        metrics_aggregated["fit_seconds"] = float(fit_seconds)
-        metrics_aggregated["fit_downlink_bytes"] = int(fit_downlink_bytes)
-        metrics_aggregated["fit_uplink_bytes"] = int(fit_uplink_bytes)
-        metrics_aggregated["fit_comm_bytes"] = int(fit_downlink_bytes + fit_uplink_bytes)
-        metrics_aggregated["model_payload_bytes"] = int(self._arrays_nbytes(aggregated_model))
-        metrics_aggregated["memory_payload_bytes"] = int(self._arrays_nbytes(self._memory_ndarrays()))
-        metrics_aggregated["cumulative_fit_seconds"] = float(self.cumulative_fit_seconds)
-        metrics_aggregated["cumulative_downlink_bytes"] = int(self.cumulative_downlink_bytes)
-        metrics_aggregated["cumulative_uplink_bytes"] = int(self.cumulative_uplink_bytes)
-        metrics_aggregated["cumulative_comm_bytes"] = int(self.cumulative_downlink_bytes + self.cumulative_uplink_bytes)
+        metrics = self._weighted_metrics(results)
+        metrics.update({
+            "stage": stage,
+            "memory_size": len(self.memory),
+            "new_classes": len(new_classes_for_stage(self.class_stages, stage)),
+            "aggregation_failures": failures,
+            "active_clients": sum(weight > 0 for _, weight in weights_results),
+            "model_aggregation_seconds": model_seconds,
+            "memory_update_seconds": time.perf_counter() - memory_started,
+            "fit_seconds": fit_seconds,
+            "fit_downlink_bytes": fit_downlink_bytes,
+            "fit_uplink_bytes": fit_uplink_bytes,
+            "fit_comm_bytes": fit_downlink_bytes + fit_uplink_bytes,
+            "model_payload_bytes": record_nbytes(self.current_model),
+            "memory_payload_bytes": sum(array.nbytes for array in self._memory_ndarrays()),
+            "cumulative_fit_seconds": self.cumulative_fit_seconds,
+            "cumulative_downlink_bytes": self.cumulative_downlink_bytes,
+            "cumulative_uplink_bytes": self.cumulative_uplink_bytes,
+            "cumulative_comm_bytes": self.cumulative_downlink_bytes + self.cumulative_uplink_bytes,
+        })
+        return (self.current_model if results else None), MetricRecord(metrics)
 
-        print(
-            f"[FedACM] Round {server_round}: method={self.settings.method}, "
-            f"memory={len(self.memory)}, failures={len(failures)}"
+    def _perturb_prototypes(self, arrays, partition):
+        if self.noise_seed is None or partition != self.noise_seed % self.min_available_clients or not arrays:
+            return
+        rng = np.random.default_rng(self.noise_seed + 11939 * self.active_round)
+        vectors = arrays[1]
+        rms = np.sqrt(np.mean(vectors ** 2, axis=1, keepdims=True))
+        arrays[1] = (vectors + rng.normal(size=vectors.shape) * rms * 0.1).astype(np.float32)
+
+    def _ncm_arrays(self):
+        ids = np.array(sorted(self.ncm_memory), dtype=np.int64)
+        prototypes = np.array([self.ncm_memory[c] for c in ids], dtype=np.float32).reshape(-1, self.embedding_dim)
+        return ids, prototypes
+
+    def configure_reextract(self, server_round: int, train_replies: list[Message], previous_model: ArrayRecord) -> tuple[list[Message], int]:
+        encoder = ArrayRecord({key: self.current_model[key] for key in self.model_keys if key.startswith("encoder.")})
+        content = RecordDict({
+            "encoder": encoder,
+            "config": ConfigRecord({"stage": self._stage_for_round(server_round)}),
+        })
+        previous_bytes = 0
+        if self.diagnostics or self.same_record_drift:
+            previous_encoder = ArrayRecord({key: previous_model[key] for key in encoder})
+            content["previous-encoder"] = previous_encoder
+            previous_bytes = record_nbytes(previous_encoder)
+        active_replies = sorted(
+            (r for r in train_replies if r.content.metric_records["metrics"]["num_examples"] > 0),
+            key=lambda r: int(r.content.metric_records["metrics"]["num_examples"]),
+            reverse=True,
         )
-        return ndarrays_to_parameters(aggregated_model), metrics_aggregated
+        messages = [
+            Message(content, reply.metadata.src_node_id, "query.reextract", group_id=str(server_round))
+            for reply in active_replies
+        ]
+        return messages, (record_nbytes(encoder) + previous_bytes) * len(messages)
+
+    def aggregate_reextract(
+        self, train_replies: list[Message], replies: list[Message], downlink_bytes: int,
+        started: float, fit_metrics: MetricRecord,
+    ) -> None:
+        by_node = {}
+        uplink_bytes = 0
+        for reply in replies:
+            node = reply.metadata.src_node_id
+            if reply.has_error():
+                raise RuntimeError(f"Prototype re-extraction failed on client {node}: {reply.error.reason}")
+            if node in by_node:
+                raise RuntimeError(f"Duplicate prototype re-extraction reply from client {node}")
+            record = reply.content.array_records["prototypes"]
+            before = reply.content.array_records.get("previous-prototypes")
+            by_node[node] = (unpack_arrays(record, PROTOTYPE_KEYS), None if before is None else before["prototypes"].numpy())
+            uplink_bytes += record_nbytes(record) + (0 if before is None else record_nbytes(before))
+
+        evidence_by_class: dict[int, list[ConceptEvidence]] = {}
+        # Match the order of local aggregation even if query replies arrive in another order.
+        fit_by_partition = sorted(train_replies, key=lambda reply: reply.content.metric_records["metrics"]["partition_id"])
+        for fit_reply in fit_by_partition:
+            num_examples = fit_reply.content.metric_records["metrics"]["num_examples"]
+            if num_examples == 0:
+                continue
+            node = fit_reply.metadata.src_node_id
+            if node not in by_node:
+                raise RuntimeError(f"Missing prototype re-extraction reply from client {node}")
+            (classes, prototypes, supports), before = by_node.pop(node)
+            if self.use_ncm_control:
+                local = [classes, prototypes, supports, np.zeros(len(classes)), np.zeros(len(classes))]
+            else:
+                local = unpack_arrays(fit_reply.content.array_records["evidence"], EVIDENCE_KEYS)
+            if (
+                len(classes) == 0
+                or not np.array_equal(classes, local[0])
+                or not np.array_equal(supports, local[2])
+                or int(np.sum(supports)) != num_examples
+                or prototypes.shape != local[1].shape
+                or not np.isfinite(prototypes).all()
+                or not np.isfinite(local[1]).all()
+            ):
+                raise RuntimeError(f"Prototype re-extraction does not match the round's local evidence for client {node}")
+            partition = fit_reply.content.metric_records["metrics"]["partition_id"]
+            if self.noise_seed is not None:
+                self._perturb_prototypes(local, partition)
+                global_summary = [classes, prototypes]
+                self._perturb_prototypes(global_summary, partition)
+                prototypes = global_summary[1]
+            self._collect_evidence(local, evidence_by_class, global_prototypes=prototypes, previous_prototypes=before)
+        if by_node:
+            raise RuntimeError("Received prototype re-extraction from clients outside the training cohort")
+        memory_started = time.perf_counter()
+        if self.use_ncm_control:
+            for cls, evidence in evidence_by_class.items():
+                self.ncm_memory[cls] = np.average([e.prototype for e in evidence], axis=0, weights=[e.support for e in evidence]).astype(np.float32)
+        else:
+            self._update_memory(evidence_by_class)
+
+        elapsed = time.perf_counter() - started if replies else 0.0
+        self.cumulative_reextract_seconds += elapsed
+        self.cumulative_downlink_bytes += downlink_bytes
+        self.cumulative_uplink_bytes += uplink_bytes
+        fit_metrics.update({
+            "memory_size": len(self.memory),
+            "memory_payload_bytes": sum(array.nbytes for array in self._memory_ndarrays()),
+            "memory_update_seconds": time.perf_counter() - memory_started,
+            "reextract_clients": len(replies),
+            "reextract_seconds": elapsed,
+            "reextract_downlink_bytes": downlink_bytes,
+            "reextract_uplink_bytes": uplink_bytes,
+            "cumulative_reextract_seconds": self.cumulative_reextract_seconds,
+            "cumulative_downlink_bytes": self.cumulative_downlink_bytes,
+            "cumulative_uplink_bytes": self.cumulative_uplink_bytes,
+            "cumulative_comm_bytes": self.cumulative_downlink_bytes + self.cumulative_uplink_bytes,
+        })
 
     def _collect_evidence(
         self,
         concept_arrays: Sequence[np.ndarray],
         evidence_by_class: dict[int, list[ConceptEvidence]],
+        *,
+        global_prototypes: np.ndarray | None = None,
+        previous_prototypes: np.ndarray | None = None,
     ) -> None:
         if len(concept_arrays) < 5:
             return
 
-        class_ids = np.array(concept_arrays[0], dtype=np.int64)
-        prototypes = np.array(concept_arrays[1], dtype=np.float32)
-        supports = np.array(concept_arrays[2], dtype=np.float32)
-        dispersions = np.array(concept_arrays[3], dtype=np.float32)
-        uncertainties = np.array(concept_arrays[4], dtype=np.float32)
+        class_ids = np.asarray(concept_arrays[0], dtype=np.int64)
+        prototypes = np.asarray(concept_arrays[1], dtype=np.float32)
+        supports = np.asarray(concept_arrays[2], dtype=np.float32)
+        dispersions = np.asarray(concept_arrays[3], dtype=np.float32)
+        uncertainties = np.asarray(concept_arrays[4], dtype=np.float32)
 
         for idx, class_id in enumerate(class_ids.tolist()):
             if idx >= len(prototypes) or idx >= len(supports):
@@ -346,6 +481,8 @@ class FedACMStrategy(FedAvg):
                     support=support,
                     dispersion=float(dispersions[idx]),
                     uncertainty=float(uncertainties[idx]),
+                    global_prototype=None if global_prototypes is None else global_prototypes[idx],
+                    previous_prototype=None if previous_prototypes is None else previous_prototypes[idx],
                 )
             )
 
@@ -353,9 +490,9 @@ class FedACMStrategy(FedAvg):
         if self.settings.model_aggregation != "client-reliability" or len(concept_arrays) < 5:
             return float(num_examples)
 
-        supports = np.array(concept_arrays[2], dtype=np.float32)
-        dispersions = np.array(concept_arrays[3], dtype=np.float32)
-        uncertainties = np.array(concept_arrays[4], dtype=np.float32)
+        supports = np.asarray(concept_arrays[2], dtype=np.float32)
+        dispersions = np.asarray(concept_arrays[3], dtype=np.float32)
+        uncertainties = np.asarray(concept_arrays[4], dtype=np.float32)
         if len(supports) == 0:
             return float(num_examples)
 
@@ -366,18 +503,16 @@ class FedACMStrategy(FedAvg):
         return float(score if np.isfinite(score) and score > 0 else num_examples)
 
     @staticmethod
-    def _aggregate_weighted(weights_results: list[tuple[NDArrays, float]]) -> NDArrays:
+    def _aggregate_weighted(weights_results: list[tuple[list[np.ndarray], float]]) -> list[np.ndarray]:
         total_weight = float(sum(max(weight, 0.0) for _, weight in weights_results))
         if total_weight <= 0:
             total_weight = float(len(weights_results))
             weights_results = [(arrays, 1.0) for arrays, _ in weights_results]
 
-        aggregated: NDArrays = []
+        weighted_arrays = [(arrays, max(weight, 0.0) / total_weight) for arrays, weight in weights_results]
+        aggregated: list[np.ndarray] = []
         for param_idx in range(len(weights_results[0][0])):
-            weighted_param = sum(
-                arrays[param_idx] * (max(weight, 0.0) / total_weight)
-                for arrays, weight in weights_results
-            )
+            weighted_param = sum(arrays[param_idx] * weight for arrays, weight in weighted_arrays)
             aggregated.append(weighted_param)
         return aggregated
 
@@ -386,7 +521,7 @@ class FedACMStrategy(FedAvg):
             state["age"] = float(state["age"]) + 1.0
 
         # Snapshot prototypes before the update to estimate embedding drift.
-        old_prototypes: Dict[int, np.ndarray] = {
+        old_prototypes: dict[int, np.ndarray] = {
             int(c): np.array(state["prototype"], dtype=np.float32, copy=True)
             for c, state in self.memory.items()
         }
@@ -398,14 +533,21 @@ class FedACMStrategy(FedAvg):
                 self._update_memory_simple(class_id, evidences)
             elif self.settings.memory_aggregation == "raca":
                 self._update_memory_raca(class_id, evidences)
+            elif self.settings.memory_aggregation == "fedprok":
+                base_eta = self.memory_eta
+                new = new_classes_for_stage(self.class_stages, self._stage_for_round(self.active_round))
+                self.memory_eta = 1.0 if class_id in new else 0.5
+                self._update_memory_simple(class_id, evidences)
+                self.memory_eta = base_eta
 
         if self.use_drift_compensation:
-            self._compensate_prototype_drift(old_prototypes, observed)
+            self._compensate_prototype_drift(old_prototypes, observed, evidence_by_class)
 
     def _compensate_prototype_drift(
         self,
-        old_prototypes: Dict[int, np.ndarray],
+        old_prototypes: dict[int, np.ndarray],
         observed: Sequence[int],
+        evidence_by_class: dict[int, list[ConceptEvidence]] | None = None,
     ) -> None:
         """Semantic drift compensation for stale prototypes.
 
@@ -416,21 +558,35 @@ class FedACMStrategy(FedAvg):
         prototypes of the absent classes, following the semantic-drift-
         compensation principle adapted to the federated concept memory.
         """
-        anchors = [
-            c for c in observed
-            if c in old_prototypes and c in self.memory
-        ]
-        if not anchors:
-            return
-
         drift_vectors: list[np.ndarray] = []
         anchor_old: list[np.ndarray] = []
-        for c in anchors:
-            new_proto = np.array(self.memory[int(c)]["prototype"], dtype=np.float32)
-            delta = new_proto - old_prototypes[int(c)]
-            if np.isfinite(delta).all():
-                drift_vectors.append(delta)
-                anchor_old.append(old_prototypes[int(c)])
+        if self.same_record_drift and evidence_by_class is not None:
+            for class_id in observed:
+                evidence = [
+                    item for item in evidence_by_class[class_id]
+                    if item.previous_prototype is not None and item.global_prototype is not None
+                ]
+                if not evidence:
+                    continue
+                weights = [item.support for item in evidence]
+                before = np.average([item.previous_prototype for item in evidence], axis=0, weights=weights)
+                after = np.average([item.global_prototype for item in evidence], axis=0, weights=weights)
+                if np.isfinite(before).all() and np.isfinite(after).all():
+                    drift_vectors.append(after - before)
+                    anchor_old.append(before)
+        else:
+            anchors = [
+                c for c in observed
+                if c in old_prototypes and c in self.memory
+            ]
+            if not anchors:
+                return
+            for c in anchors:
+                new_proto = np.array(self.memory[int(c)]["prototype"], dtype=np.float32)
+                delta = new_proto - old_prototypes[int(c)]
+                if np.isfinite(delta).all():
+                    drift_vectors.append(delta)
+                    anchor_old.append(old_prototypes[int(c)])
         if not drift_vectors:
             return
 
@@ -453,21 +609,11 @@ class FedACMStrategy(FedAvg):
                 self.memory[int(class_id)]["prototype"] = corrected
 
     def _update_memory_simple(self, class_id: int, evidences: list[ConceptEvidence]) -> None:
-        """Support-weighted prototype averaging: the FedProto rule, and FedACM
-        without RACA."""
         weights = np.array([max(e.support, 1.0) for e in evidences], dtype=np.float64)
         weights = weights / np.sum(weights)
         self._commit_memory_update(class_id, evidences, weights, reliability=float(np.sum(weights)))
 
     def _update_memory_raca(self, class_id: int, evidences: list[ConceptEvidence]) -> None:
-        """Reliability-Aware Concept Aggregation, Eqs. (5) and (6a)-(6b).
-
-        rho = n^alpha_r * (1-u)^beta_r / (eps+sigma)^gamma_r * exp(-delta_r*||p-mu||)
-
-        The temporal factor is 1 for a class with no previous entry. Each factor
-        can be switched off independently; if every score degenerates to zero the
-        update falls back to support weighting.
-        """
         previous = self.memory.get(class_id)
         rhos: list[float] = []
 
@@ -511,15 +657,16 @@ class FedACMStrategy(FedAvg):
         reliability: float,
     ) -> None:
         previous = self.memory.get(class_id)
+        # RACA scores use local evidence. The candidate uses the aligned vectors when present.
+        prototypes = [e.prototype if e.global_prototype is None else e.global_prototype for e in evidences]
         candidate = np.sum(
-            np.stack([e.prototype for e in evidences]) * weights[:, None],
+            np.stack(prototypes) * weights[:, None],
             axis=0,
         ).astype(np.float32)
         dispersion = float(np.sum([e.dispersion * w for e, w in zip(evidences, weights)]))
         uncertainty = float(np.sum([e.uncertainty * w for e, w in zip(evidences, weights)]))
         support = float(np.sum([e.support for e in evidences]))
 
-        # New class: the candidate of Eq. (6b). Existing class: smoothing, Eq. (7).
         if previous is None:
             updated = candidate
             total_support = support
@@ -537,14 +684,22 @@ class FedACMStrategy(FedAvg):
             "age": 0.0,
         }
 
-    def aggregate_evaluate(
-        self,
-        server_round: int,
-        results: List[Tuple[ClientProxy, EvaluateRes]],
-        failures: List[Union[Tuple[ClientProxy, EvaluateRes], BaseException]],
-    ) -> Tuple[Optional[float], Dict[str, Scalar]]:
-        loss, metrics = super().aggregate_evaluate(server_round, results, failures)
-        metrics = dict(metrics)
+        if self.diagnostics:
+            event = {
+                "round": self.active_round, "class_id": class_id, "weights": weights.tolist(),
+                "supports": [e.support for e in evidences], "dispersion": [e.dispersion for e in evidences],
+                "entropy": [e.uncertainty for e in evidences],
+                "local_prototypes": [e.prototype.tolist() for e in evidences],
+                "global_prototypes": [e.global_prototype.tolist() for e in evidences if e.global_prototype is not None],
+                "previous_prototypes": [e.previous_prototype.tolist() for e in evidences if e.previous_prototype is not None],
+                "memory_before": None if previous is None else previous["prototype"].tolist(),
+                "memory_after": updated.tolist(), "candidate": candidate.tolist(),
+            }
+            print("FEDACM_EVIDENCE " + json.dumps(event, allow_nan=False), flush=True)
+
+    def aggregate_evaluate(self, server_round: int, replies: Iterable[Message]) -> MetricRecord:
+        results, failures = self._successful_replies(replies)
+        metrics = self._weighted_metrics(results)
         evaluate_started_at = self.evaluate_round_started_at.pop(server_round, None)
         evaluate_seconds = 0.0 if evaluate_started_at is None else time.perf_counter() - evaluate_started_at
         evaluate_downlink_bytes = self.evaluate_downlink_bytes_by_round.pop(server_round, 0)
@@ -566,7 +721,7 @@ class FedACMStrategy(FedAvg):
         metrics["memory_size"] = int(len(self.memory))
         metrics["mean_forgetting"] = float(np.mean(forgetting_values)) if forgetting_values else 0.0
         metrics["known_classes"] = int(len(known_classes_until_stage(self.class_stages, stage)))
-        metrics["evaluation_failures"] = int(len(failures))
+        metrics["evaluation_failures"] = failures
         metrics["evaluate_seconds"] = float(evaluate_seconds)
         metrics["evaluate_downlink_bytes"] = int(evaluate_downlink_bytes)
         metrics["cumulative_evaluate_seconds"] = float(self.cumulative_evaluate_seconds)
@@ -574,42 +729,69 @@ class FedACMStrategy(FedAvg):
         metrics["cumulative_uplink_bytes"] = int(self.cumulative_uplink_bytes)
         metrics["cumulative_comm_bytes"] = int(self.cumulative_downlink_bytes + self.cumulative_uplink_bytes)
 
-        self._inject_centralized_metrics(metrics, stage)
-        return loss, metrics
+        self._inject_centralized_metrics(metrics, stage, results)
+        return MetricRecord(metrics)
 
-    def _inject_centralized_metrics(self, metrics: Dict[str, Scalar], stage: int) -> None:
-        """Run server-side centralized evaluation and add cen_* metrics."""
+    def _inject_centralized_metrics(self, metrics: dict, stage: int, results: list[RecordDict]) -> None:
         if self.centralized_eval_fn is None:
             return
-        mem = self._memory_ndarrays()
-        memory_class_ids, memory_prototypes = mem[0], mem[1]
-        try:
-            cen = self.centralized_eval_fn(
-                stage,
-                self.current_model_arrays,
-                memory_class_ids,
-                memory_prototypes,
-                self.settings.inference_mode,
-            )
-        except Exception as exc:  # pragma: no cover - defensive
-            print(f"[FedACM] Centralized evaluation failed: {exc}")
-            return
-        if not cen:
-            return
+        known = known_classes_until_stage(self.class_stages, stage)
+        new = new_classes_for_stage(self.class_stages, stage)
+        if self.settings.method == "local-finetuning":
+            matrices = [r.metric_records["metrics"].get("confusion") for r in results]
+            matrices = [m for m in matrices if m is not None]
+            if not matrices:
+                return
+            confusion = np.sum(matrices, axis=0).reshape(self.num_classes, self.num_classes)
+            cen = self._metrics_from_confusion(confusion, known, new)
+        else:
+            memory = self._memory_ndarrays()
+            cen = self.centralized_eval_fn(stage, self.current_model_arrays, memory[0], memory[1], self.settings.inference_mode)
+        self._store_central(metrics, cen, known, "cen", self.best_cen_f1_by_class)
+        if self.use_ncm_control:
+            classes, prototypes = self._ncm_arrays()
+            alternative = self.centralized_eval_fn(stage, self.current_model_arrays, classes, prototypes, "prototype")
+            self._store_central(metrics, alternative, known, "cen_ncm", self.best_alternative_f1)
+        elif self.capture_head:
+            alternative = self.centralized_eval_fn(stage, self.current_model_arrays, memory[0], memory[1], "softmax")
+            self._store_central(metrics, alternative, known, "cen_head", self.best_alternative_f1)
 
-        for key, value in cen.items():
-            if isinstance(value, (int, float, bool)):
-                metrics[f"cen_{key}"] = float(value)
+    @staticmethod
+    def _store_central(metrics, source, known, prefix, best):
+        if not source:
+            return
+        for key, value in source.items():
+            metrics[f"{prefix}_{key}"] = value
+        forgetting = []
+        for cls in known:
+            score = float(source[f"f1_class_{cls}"])
+            best[cls] = max(score, best.get(cls, score))
+            forgetting.append(best[cls] - score)
+        metrics[f"{prefix}_mean_forgetting"] = float(np.mean(forgetting))
 
-        cen_forgetting: list[float] = []
-        for class_id in known_classes_until_stage(self.class_stages, stage):
-            key = f"f1_class_{class_id}"
-            if key not in cen:
-                continue
-            current = float(cen[key])
-            best = max(self.best_cen_f1_by_class.get(class_id, current), current)
-            self.best_cen_f1_by_class[class_id] = best
-            cen_forgetting.append(max(0.0, best - current))
-        metrics["cen_mean_forgetting"] = (
-            float(np.mean(cen_forgetting)) if cen_forgetting else 0.0
-        )
+    @staticmethod
+    def _metrics_from_confusion(matrix, known, new):
+        diagonal = np.diag(matrix)
+        true, predicted = matrix.sum(1), matrix.sum(0)
+        recall = diagonal / np.maximum(true, 1)
+        precision = diagonal / np.maximum(predicted, 1)
+        f1 = 2 * diagonal / np.maximum(true + predicted, 1)
+        seen = list(known)
+        result = {
+            "accuracy": float(diagonal.sum() / matrix.sum()),
+            "macro_f1": float(np.mean(f1[seen])),
+            "weighted_f1": float(np.average(f1[seen], weights=true[seen])),
+            "macro_precision": float(np.mean(precision[seen])),
+            "macro_recall": float(np.mean(recall[seen])),
+            "confusion": matrix.ravel().tolist(),
+        }
+        if new:
+            result["new_class_f1"] = float(np.mean(f1[list(new)]))
+        old = [cls for cls in seen if cls not in new]
+        if old:
+            result["old_class_f1"] = float(np.mean(f1[old]))
+        for cls in seen:
+            result[f"f1_class_{cls}"] = float(f1[cls])
+            result[f"recall_class_{cls}"] = float(recall[cls])
+            result[f"support_class_{cls}"] = int(true[cls])
+        return result

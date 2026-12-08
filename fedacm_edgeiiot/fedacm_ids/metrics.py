@@ -1,20 +1,10 @@
-"""Support-weighted aggregation of client-level metrics.
-
-The client-level evaluation view of Section 4.5: the global state is scored on each
-client's local non-IID test partition and averaged with the client evaluation
-support as weight. The complementary global view is computed server-side in
-``task.evaluate_global`` and reported under the ``cen_*`` prefix.
-"""
-
 from __future__ import annotations
 
 from collections import defaultdict
 from typing import List, Tuple
 
-from flwr.common import Metrics
 
-
-def weighted_average(metrics: List[Tuple[int, Metrics]]) -> Metrics:
+def weighted_average(metrics: List[Tuple[int, dict]]) -> dict[str, float]:
     """Aggregate scalar metrics, tolerating keys missing on some clients."""
     totals: dict[str, float] = defaultdict(float)
     weights: dict[str, int] = defaultdict(int)

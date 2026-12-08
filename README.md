@@ -1,262 +1,245 @@
-# FedACM: Attack Concept Memory for Consistent Class-Incremental Intrusion Detection across Heterogeneous Edge IoT/IIoT Environments
+# FedACM: Attack Concept Memory for Class-Incremental Intrusion Detection across Heterogeneous Edge IoT/IIoT Environments
 
-Public implementation of **FedACM**, a federated class-incremental intrusion-detection method
-built around a compact server-side **Attack Concept Memory**.
+Official versioned implementation (**v2.0.0**) and reproducibility archive for **FedACM**, a replay-free federated class-incremental intrusion detection framework built around a persistent server-side **Attack Concept Memory**.
 
-Clients keep their traffic local. Alongside the usual model update, each client returns a
-class-level summary of its local evidence — a latent prototype with its support, dispersion
-and predictive uncertainty. The server aggregates the shared encoder conventionally and
-updates the memory class by class through **Reliability-Aware Concept Aggregation (RACA)**,
-which favours well-supported, confident, compact and temporally consistent concepts. A
-drift-compensation step then realigns stored prototypes with the evolving encoder. Detection
-is nearest-prototype matching over the accumulated concepts, without task identifiers and
-without storing historical traffic.
+Clients keep raw traffic local. Each communication round runs two client-side phases separated by server-side model aggregation:
+1. **Local training and evidence extraction:** Clients optimize the composite local objective (cross-entropy, prototype alignment, margin separation, memory-scoped knowledge distillation, and proximal regularization) and upload model parameters alongside compact per-class evidence tuples `(prototype, support, dispersion, uncertainty)`.
+2. **Post-aggregation global-encoder re-extraction:** After sample-weighted parameter aggregation, the server sends the aggregated global encoder to active clients, which re-extract class centroids on the same local training partition in evaluation mode. The server updates the Attack Concept Memory class by class via **Reliability-Aware Concept Aggregation (RACA)** and concept-level drift compensation. Detection uses nearest-prototype matching over accumulated concepts without task identifiers and without raw-traffic replay buffers.
 
-This repository contains the minimum code needed to run and verify FedACM on the three
-benchmarks of the paper. It is deliberately small: it is not a replica of the full
-experimental campaign. Section and equation numbers below refer to the manuscript.
+This release corresponds strictly to the manuscript and Supplementary Material. It includes the unified Flower 1.45.0 apps (implementing FedACM, all compared baselines, ablations, and protocol controls), the split-aware dataset preparation pipeline, source dataset SHA-256 checksums, all 95 preprocessing manifests, exact split indices for all 15 paired seeds, validation hyperparameter selections, per-run evaluation outputs, bit-exact CPU equivalence verification tests, and scripts to reproduce every empirical table and figure.
 
 ---
 
 ## Repository layout
 
-```
+```text
 .
-├── fedacm_edgeiiot/          Edge-IIoTset
-├── fedacm_rtiot22/           RT-IoT2022
-├── fedacm_xiiotid/           X-IIoTID
-│   ├── pyproject.toml        run configuration, commented key by key
+├── fedacm_edgeiiot/              Edge-IIoTset Flower 1.45.0 app
+├── fedacm_rtiot22/               RT-IoT2022 Flower 1.45.0 app
+├── fedacm_xiiotid/               X-IIoTID Flower 1.45.0 app
+│   ├── pyproject.toml            Key-by-key documented run configuration (v2.0.0 defaults)
 │   └── fedacm_ids/
-│       ├── task.py           data pipeline, backbone, local objective, metrics
-│       ├── strategy.py       server aggregation, RACA, drift compensation
-│       ├── config.py         method presets and ablation flags
-│       ├── client_app.py     Flower ClientApp
-│       ├── server_app.py     Flower ServerApp
-│       └── metrics.py        client-level metric aggregation
+│       ├── task.py               TabularFedACM MLP, Dirichlet partitioning, local objective, metrics
+│       ├── strategy.py           Server aggregation, global re-extraction, RACA, drift compensation
+│       ├── config.py             Method presets (8 methods) and component ablation flags
+│       ├── continual.py          Tabular FedProK feature translation & client-local replay buffer
+│       ├── client_app.py         Flower 1.45 Message API ClientApp (train, evaluate, query.reextract)
+│       ├── server_app.py         Flower 1.45 Message API ServerApp
+│       ├── prepared_data.py      Split-aware immutable NumPy dataset loader
+│       ├── wire.py               ArrayRecord wire definitions, byte accounting, thread config
+│       ├── metrics.py            Sample-weighted client-level metric aggregation
+│       └── _fast_cpu.py          Unified bit-exact C++20/AVX-512 CPU backend (auto PyTorch/CUDA fallback)
+├── data_preparation/
+│   ├── prepare_datasets.py       Canonical duplicate-grouped 64/16/20 split & preprocessing pipeline
+│   └── unpack_splits.py          Unpack & SHA-256-verify archived split indices
+├── scripts/
+│   ├── experiment_matrix.py      Frozen S15/S5 experiment matrix and 3-candidate validation grids
+│   ├── run_experiment.py         Single-run & block runner via deterministic in-process Flower Grid
+│   ├── fcl_suite.py              Flower 1.45 SuperLink + Ray multi-run launcher & log parser
+│   ├── centralized_upper_bound.py Centralized static 30-epoch upper-bound reference (Table 9)
+│   ├── audit_data_and_exposure.py Split-overlap & class-exposure/reassignment audit (Tables A.1–A.2)
+│   ├── verify_equivalence.py     68 bit-exact unit tests (unified CPU backend vs. pure PyTorch)
+│   └── reproduce_tables_and_figures.py Reproduces all 22 empirical tables, statistical tests & 6 figures
+├── artifacts/
+│   ├── datasets/sources.json     Exact published CSV filenames, byte sizes, URLs & SHA-256 checksums
+│   ├── configs/                  S15/S5 seed definitions, validation tuning selections & run configs
+│   ├── manifests/                All 95 preprocessing metadata.json manifests (features, encodings, hashes)
+│   ├── splits/                   Exact 0/1/2 split indices for all 45 dataset-seed splits (2-bit packed .npz)
+│   └── results/                  Sanitized per-run, per-round, per-class, confusion & summary CSVs
+├── REPRODUCIBILITY.md            Step-by-step mapping to every manuscript table, figure & control
 ├── requirements.txt
 └── LICENSE
 ```
 
-One entry point per dataset, which keeps each configuration explicit and reviewable. The
-three apps share an identical `fedacm_ids/` package except for `task.py`, which differs only
-in the target column, the label taxonomy and the default class-to-stage assignment.
+The three apps share byte-identical `fedacm_ids/` packages except for `task.py`, which differs only in dataset metadata (`TARGET_COLUMN`, verbatim `LABEL_NAMES`, `DEFAULT_CLASS_STAGES`, and dataset identifier).
+
+---
 
 ## Method and code map
 
-| Manuscript | Where it lives |
+Section, equation, table, and algorithm numbers below refer to the manuscript.
+
+| Manuscript reference | Implementation |
 |---|---|
-| Stage↔round mapping, Eq. (1) | `strategy.py::FedACMStrategy._stage_for_round` |
-| Local objective, Eq. (2) | `task.py::train_fedacm` |
-| Prototype alignment / margin, Eqs. (3a)–(3b) | `task.py::_prototype_alignment_loss`, `_prototype_margin_loss` |
-| Evidence tuple, Eqs. (4a)–(4c) | `task.py::compute_local_concepts` |
-| RACA reliability score, Eq. (5) | `strategy.py::FedACMStrategy._update_memory_raca` |
-| Normalised weights and candidate, Eqs. (6a)–(6b) | `strategy.py::FedACMStrategy._commit_memory_update` |
-| Memory smoothing, Eq. (7) | `strategy.py::FedACMStrategy._commit_memory_update` |
-| Prototype drift compensation, Eqs. (8)–(10) | `strategy.py::FedACMStrategy._compensate_prototype_drift` |
-| Nearest-prototype inference, Eq. (11) | `task.py::evaluate_fedacm` |
-| Dirichlet partitioning, Eq. (12) | `task.py::_dirichlet_client_indices` |
-| Macro/weighted/new/old F1, Eqs. (13)–(16) | `task.py::evaluate_fedacm` |
-| Forgetting, Eqs. (17)–(18) | `strategy.py::FedACMStrategy.aggregate_evaluate` |
-| Global vs. client-level evaluation, §4.5 | `task.py::evaluate_global` (`cen_*` metrics) vs. `metrics.py::weighted_average` |
-| Backbone and hyperparameters, §4.6 | `task.py::TabularFedACM`, `pyproject.toml` |
+| Stage–round mapping, Eq. (1) | `strategy.py::FedACMStrategy._stage_for_round` |
+| Composite local objective, Eq. (2) | `task.py::train_fedacm` |
+| Prototype alignment & margin, Eqs. (3a)–(3b) | `task.py::train_fedacm`, `_prototype_margin_loss` |
+| Local evidence tuple, Eqs. (4a)–(4c) | `task.py::compute_local_concepts` |
+| Global-encoder re-extraction, Eq. (5) & Alg. 1 | `client_app.py::FedACMClient.reextract`, `strategy.py::configure_reextract` / `aggregate_reextract` |
+| RACA reliability score, Eq. (6) | `strategy.py::FedACMStrategy._update_memory_raca` |
+| Normalized weights & candidate, Eqs. (7a)–(7b) | `strategy.py::FedACMStrategy._update_memory_raca`, `_commit_memory_update` |
+| Memory smoothing, Eq. (8) | `strategy.py::FedACMStrategy._commit_memory_update` |
+| Prototype drift compensation, Eqs. (9)–(11) | `strategy.py::FedACMStrategy._compensate_prototype_drift` |
+| Nearest-prototype inference, Eq. (12) | `task.py::evaluate_fedacm` |
+| Dirichlet non-IID partitioning, Eq. (13) | `task.py::_dirichlet_client_indices` |
+| Macro/weighted/new/old F1, Eqs. (14)–(17) | `task.py::_summarize_eval_metrics` |
+| Forgetting, Eqs. (18)–(19) | `strategy.py::FedACMStrategy.aggregate_evaluate`, `_store_central` |
+| Global vs. client-level evaluation, §4.5 | `task.py::evaluate_global` (`cen_*`) vs. `metrics.py::weighted_average` |
+| Logical tensor wire accounting, §4.5 & §5.3 | `wire.py::record_nbytes`, `strategy.py` |
+| Tabular FedProK & local replay, §4.4 & Supp. §6, §10 | `continual.py::translate_features`, `replay_training_rows`, `refresh_replay` |
+| Shared MLP backbone & hyperparameters, §4.6 | `task.py::TabularFedACM`, `pyproject.toml` |
 
 ---
 
 ## Installation
 
-Python 3.10+ (3.11 was used for the reported runs).
+Python **3.11 or 3.12** is required (Python 3.12.3, Flower 1.45.0, Ray 2.56.0, and PyTorch 2.14.1 were used for all reported runs).
 
 ```bash
-git clone https://github.com/Minivipiu/FedACM-for-Class-Incremental-IDS-in-IoT-IIoT-Environments.git
-cd FedACM-for-Class-Incremental-IDS-in-IoT-IIoT-Environments
-python3 -m venv venv
+git clone https://github.com/Minivipiu/FedACM-for-Federated-Intrusion-Detection.git
+cd FedACM-for-Federated-Intrusion-Detection
+python3.12 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` pins `flwr[simulation]==1.19.0`, the version used for the reported runs.
-A CUDA-capable GPU is optional; the code falls back to CPU.
+A CUDA-capable GPU is optional. On CPU, the unified engine automatically compiles its bit-exact C++20/AVX-512 kernel (`fedacm_ids/_fast_cpu.py`) once on demand into `/tmp/fedacm_cpu_ext/` when `g++` is available, and falls back transparently to standard PyTorch otherwise (or when `device='cuda'` or `batch-size` is outside `[4, 256]`).
+
+### Quick verification without downloading datasets
+
+Verify archived split integrity, bit-exact CPU kernel equivalence (68 unit tests), and reproduce all 22 empirical tables, statistical tests, and 6 manuscript figures directly from `artifacts/`:
+
+```bash
+python data_preparation/unpack_splits.py --verify
+python scripts/verify_equivalence.py
+python scripts/reproduce_tables_and_figures.py --output-dir outputs/reproduced
+```
 
 ---
 
-## Datasets
+## Datasets and preprocessing
 
-The three benchmarks are public and are **not redistributed here**. Download them from the
-original sources and prepare them as described in Section 4.2 of the manuscript. Each dataset
-is distributed under the licence set by its own authors; please cite the original papers.
+The three benchmarks are public and **are not redistributed in this repository**. Download the original CSV files from their official repositories (under their respective licenses; please cite the original papers) and place them under `datasets/raw/` matching `artifacts/datasets/sources.json`:
 
-| Dataset | Source | DOI | App |
-|---|---|---|---|
-| Edge-IIoTset | [IEEE DataPort](https://ieee-dataport.org/documents/edge-iiotset-new-comprehensive-realistic-cyber-security-dataset-iot-and-iiot-applications) · [Kaggle](https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot) | `10.21227/mbc1-1h68` | `fedacm_edgeiiot/` |
-| RT-IoT2022 | [UCI ML Repository](https://archive.ics.uci.edu/dataset/942/rt-iot2022) | `10.24432/C5P338` | `fedacm_rtiot22/` |
-| X-IIoTID | [IEEE DataPort](https://ieee-dataport.org/documents/x-iiotid-connectivity-and-device-agnostic-intrusion-dataset-industrial-internet-things) | `10.21227/mpb6-py55` | `fedacm_xiiotid/` |
+| Dataset | Source & version | Expected local path | SHA-256 prefix | Source rows | Post-encoding features (S15) | Classes |
+|---|---|---|---|---:|---:|---:|
+| Edge-IIoTset | [Kaggle v5](https://www.kaggle.com/datasets/mohamedamineferrag/edgeiiotset-cyber-security-dataset-of-iot-iiot) · [IEEE DataPort](https://ieee-dataport.org/documents/edge-iiotset-new-comprehensive-realistic-cyber-security-dataset-iot-and-iiot-applications) (`10.21227/mbc1-1h68`) | `datasets/raw/edgeiiot/DNN-EdgeIIoT-dataset.csv` | `1d3ef6c7…` | 2,219,201 | 57–60 | 15 |
+| RT-IoT2022 | [UCI ML Repository](https://archive.ics.uci.edu/dataset/942/rt-iot2022) (`10.24432/C5P338`) | `datasets/raw/rtiot22/RT_IOT2022.csv` | `956956c0…` | 123,117 | 92–93 | 12 |
+| X-IIoTID | [Kaggle v1](https://www.kaggle.com/datasets/munaalhawawreh/xiiotid-iiot-intrusion-dataset) · [IEEE DataPort](https://ieee-dataport.org/documents/x-iiotid-connectivity-and-device-agnostic-intrusion-dataset-industrial-internet-things) (`10.21227/mpb6-py55`) | `datasets/raw/xiiotid/X-IIoTID dataset.csv` | `7b929005…` | 820,834 | 118 | 10 |
 
-### Expected input
+Full SHA-256 digests and exact byte sizes are stored in [`artifacts/datasets/sources.json`](artifacts/datasets/sources.json).
 
-Each app reads a single CSV, given by the `dataset-path` key of its `pyproject.toml`. **Edit
-that path before the first run**, or override it per run with
-`--run-config "dataset-path='/your/path.csv'"`.
+### Preparing split-aware NumPy inputs
 
-The three apps expect the CSV already prepared, as described in Section 4.2: every column
-except the target must be numeric, and the target column must hold integer class ids. The
-loader only replaces non-finite values and performs the stratified 80/20 split, so no
-transformation is fitted at run time. On first use it caches the arrays next to the CSV as
-`<name>_X.npy` / `<name>_y.npy`, which speeds up later runs; delete those two files if you
-regenerate the CSV.
-
-The target column is `Attack` for Edge-IIoTset, `Attack_type` for RT-IoT2022 and `class2`
-for X-IIoTID, the sub-category attack label level.
-
-Shapes after preparation (manuscript Table 3). Each app prints these at startup, so you can
-use them to check your copy:
-
-| Dataset | Samples | Features | Classes |
-|---|---|---|---|
-| Edge-IIoTset | 201,393 | 80 | 15 |
-| RT-IoT2022 | 123,117 | 94 | 12 |
-| X-IIoTID | 203,400 | 48 | 10 |
-
-### Class identifiers
-
-These are the ids used by `class-stages` and by manuscript Table 4. Edge-IIoTset and
-RT-IoT2022 names come from `LABEL_NAMES` in the corresponding `task.py`:
-
-| Edge-IIoTset | | RT-IoT2022 | |
-|---|---|---|---|
-| 0 Backdoor · 1 DDoS_HTTP · 2 DDoS_ICMP | 3 DDoS_TCP · 4 DDoS_UDP · 5 Fingerprinting | 0 ARP_poisioning · 1 DDOS_Slowloris | 2 DOS_SYN_Hping · 3 MQTT_Publish |
-| 6 MITM · 7 Normal · 8 Password | 9 Port_Scanning · 10 Ransomware | 4 Metasploit_Brute_Force_SSH · 5 NMAP_FIN_SCAN | 6 NMAP_OS_DETECTION · 7 NMAP_TCP_scan |
-| 11 SQL_injection · 12 Uploading | 13 Vulnerability_scanner · 14 XSS | 8 NMAP_UDP_SCAN · 9 NMAP_XMAS_TREE_SCAN | 10 Thing_Speak · 11 Wipro_bulb |
-
-For X-IIoTID the ids are the integer values of `class2` itself; `LABEL_NAMES` carries
-placeholder names, which you can replace with the taxonomy of your copy for readable
-per-class metrics.
-
----
-
-## Running FedACM
-
-One command per dataset, using the configuration that produced the reported results:
+`data_preparation/prepare_datasets.py` verifies each raw CSV's SHA-256 digest, removes schema-excluded identifiers/auxiliary labels, hashes canonical predictor rows into duplicate groups so zero canonical groups cross partition boundaries (approximate 64%/16%/20% sub-train/validation/test split), fits median imputation with missingness indicators, one-hot categorical encoding (unknown categories → all zeros), zero-variance filtering (no supervised feature selection), and scaling (Min–Max on Edge-IIoTset and RT-IoT2022; standardization on X-IIoTID):
 
 ```bash
-cd fedacm_edgeiiot && flwr run .
-cd fedacm_rtiot22  && flwr run .
-cd fedacm_xiiotid  && flwr run .
+# Prepare default seed 42 (both 'test' and 'validation' profiles) for all datasets
+python data_preparation/prepare_datasets.py --dataset all --seeds 42
+
+# Prepare all 15 paired seeds (S15) and the X-IIoTID stage-1-only control (S5)
+python data_preparation/prepare_datasets.py --dataset all \
+  --seeds 42 7 1337 2025 2718 101 202 303 404 505 606 707 808 909 1001
+python data_preparation/prepare_datasets.py --dataset xiiotid \
+  --seeds 42 7 1337 2025 2718 --profiles stage1
 ```
 
-Any key of `pyproject.toml` can be overridden without editing the file, for example:
+Every resulting `datasets/prepared/<dataset>/seed-<seed>/<profile>/` directory contains immutable `X.npy` (`float32`), `y.npy` (`int64`), `partition.npy` (`uint8`: `0`=sub-train, `1`=validation, `2`=test), `source_row.npy` (`int64`), and `metadata.json`. The exact manifests and split indices used for the paper are archived in [`artifacts/manifests/`](artifacts/manifests/) and [`artifacts/splits/`](artifacts/splits/).
 
-```bash
-flwr run . --run-config "seed=7"
-flwr run . --run-config "dataset-path='/data/EdgeIIoT_cleaned.csv' partition-alpha=0.7"
-```
-
-A run covers the full five-stage protocol over ten communication rounds and takes roughly
-33–41 s on Edge-IIoTset on the reference machine of manuscript Section 4.1 (Intel Core
-i7-13700H, 32 GB RAM, NVIDIA RTX 4060 Laptop, Ubuntu 24.04, Python 3.11).
-
-Quick check that the installation works, without touching the paper protocol:
-
-```bash
-flwr run . --run-config "num-stages=1 rounds-per-stage=1 local-epochs=1 \
-  min-available-clients=2 max-train-samples-per-client=64 max-test-samples-per-client=64" \
-  --federation-config "options.num-supernodes=2"
-```
-
-### What a run reports
-
-Flower's history contains the per-round federated metrics (the client-level view of §4.5) and,
-prefixed with `cen_`, the centralized metrics computed on the pooled global test set covering
-all classes seen so far (the global view). `mean_forgetting` and `cen_mean_forgetting` are the
-forgetting scores of Eqs. (17)–(18).
-
----
-
-## Parameters
-
-Defaults shared by the three datasets (manuscript §4.3 and §4.6):
-
-| Key | Value | Meaning |
-|---|---|---|
-| `num-stages` / `rounds-per-stage` | 5 / 2 | ten communication rounds over the incremental sequence |
-| `local-epochs` / `batch-size` | 3 / 64 | local optimisation per round |
-| `learning-rate` / `embedding-dim` | 0.001 / 32 | Adam, latent dimension |
-| `partition-alpha` | 0.3 | Dirichlet concentration `alpha_D`, Eq. (12) |
-| `recurrent-class-prob` | 0.35 | probability that a previously seen class reappears |
-| `min-available-clients` | 10 | federation size (match `options.num-supernodes`) |
-| `lambda-proto` / `lambda-margin` / `lambda-kd` | 0.25 / 0.05 / 0.05 | `lambda_P`, `lambda_M`, `lambda_KD` of Eq. (2) |
-| `prototype-margin` / `kd-temperature` | 1.0 / 2.0 | `m`, `T_d` |
-| `memory-eta` / `drift-tau` | 0.65 / 1.0 | `eta` of Eq. (7), `tau` of Eq. (9a) |
-| `raca-alpha` / `raca-epsilon` | 1.0 / 1e-6 | support exponent, numerical stability |
-| `max-train-samples-per-client` | 0 | no sampling cap: each client uses its full local partition |
-
-Dataset-specific values, selected on a validation subset (manuscript Table 5):
-
-| Dataset | `raca-beta` | `raca-gamma` | `raca-delta` | `fedprox-mu` |
-|---|---|---|---|---|
-| Edge-IIoTset | 0.25 | 0.10 | 0.02 | 0.0100 |
-| RT-IoT2022 | 1.00 | 1.00 | 0.10 | 0.0025 |
-| X-IIoTID | 1.00 | 1.00 | 0.10 | 0.0100 |
-
-Class-to-stage assignment, fixed across methods (manuscript Table 4):
+### Class identifiers and stage schedules (Table 4)
 
 | Dataset | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 |
 |---|---|---|---|---|---|
-| Edge-IIoTset | 7,1,2,3,4 | 5,9,13 | 0,8,10 | 11,12,14 | 6 |
-| RT-IoT2022 | 3,10,11,1,2 | 6,7,8 | 5,9 | 0 | 4 |
-| X-IIoTID | 4,5 | 6,1 | 3,8 | 0,2 | 7,9 |
-
-### Seeds
-
-The apps ship with a single default seed, `seed = 42`, changed with
-`--run-config "seed=<n>"`. **The results reported in the paper are averaged over 15
-independent runs with 15 distinct random seeds** (manuscript §4.6); this repository does not
-automate that campaign. The seed drives the train/test split, the Dirichlet partition, the
-client exposure sequence and the `random`/`numpy`/`torch` state, so one seed yields the same
-data realization for every method, which is what makes the runs paired.
-
-`set_random_seed` also sets `cudnn.deterministic = True`. Exact bitwise reproduction across
-different GPUs, driver versions or PyTorch builds is not guaranteed; run-to-run variation on
-the same machine is what the reported standard deviations cover.
-
-### Model selection
-
-Hyperparameter selection never touches the test partition. `validation-fraction=0.16` carves a
-stratified validation subset out of the 80 % training partition (a 64/16/20 split) and
-`evaluation-split='validation'` scores the run on it:
-
-```bash
-flwr run . --run-config "validation-fraction=0.16 evaluation-split='validation' raca-gamma=0.10"
-```
-
-With the default `validation-fraction=0.0` the loader performs exactly one split, so the
-default path is the one that produced the reported numbers. The validation subset is carved
-from the training indices alone, so the test partition is identical in both modes and
-`train + validation` recomposes the original 80 % exactly.
+| **Edge-IIoTset** | 7 Normal, 1 DDoS\_HTTP, 2 DDoS\_ICMP, 3 DDoS\_TCP, 4 DDoS\_UDP | 5 Fingerprinting, 9 Port\_Scanning, 13 Vulnerability\_scanner | 0 Backdoor, 8 Password, 10 Ransomware | 11 SQL\_injection, 12 Uploading, 14 XSS | 6 MITM |
+| **RT-IoT2022** | 3 MQTT\_Publish, 10 Thing\_Speak, 11 Wipro\_bulb, 1 DDOS\_Slowloris, 2 DOS\_SYN\_Hping | 6 NMAP\_OS\_DETECTION, 7 NMAP\_TCP\_scan, 8 NMAP\_UDP\_SCAN | 5 NMAP\_FIN\_SCAN, 9 NMAP\_XMAS\_TREE\_SCAN | 0 ARP\_poisioning | 4 Metasploit\_Brute\_Force\_SSH |
+| **X-IIoTID** | 4 Normal, 5 RDOS | 6 Reconnaissance, 1 Exfiltration | 3 Lateral \_movement, 8 Weaponization | 0 C\&C, 2 Exploitation | 7 Tampering, 9 crypto-ransomware |
 
 ---
 
-## Scope
+## Running FedACM and compared methods
 
-The `method` key selects FedACM (the default) or one of the compared methods of §4.4, and the
-`ablate-*` keys switch off one FedACM mechanism at a time; both are documented in each
-`pyproject.toml` and resolved in `config.py`. They are included because they share this exact
-code path, which makes the FedACM components verifiable, but the repository does not automate
-the experimental campaign of the paper: it contains no sweep, ablation, scalability,
-statistical-analysis, figure-generation or log-parsing tooling, and no experimental outputs.
-<!-- 
-## Citation
+### 1. Deterministic single-run / matrix execution (recommended)
 
-```bibtex
-@article{garciasaez_fedacm,
-  title   = {{FedACM}: Attack Concept Memory for Consistent Class-Incremental
-             Intrusion Detection across Heterogeneous Edge {IoT}/{IIoT} Environments},
-  author  = {Garc{\'i}a-S{\'a}ez, Luis Miguel and Mora, Alessio and
-             Romandini, Nicol{\`o} and Rold{\'a}n-G{\'o}mez, Jos{\'e} and
-             Mart{\'i}nez, Jos{\'e} Luis},
-  year    = {2026}
-}
+`scripts/run_experiment.py` executes the exact production Flower `ClientApp` and `ServerApp` in-process (matching the predictive campaign transport) and automatically applies the archived validation-selected hyperparameter when `--use-tuned` is passed:
+
+```bash
+# Run FedACM (default global prototype re-extraction) on each dataset at seed 42
+python scripts/run_experiment.py --dataset edgeiiot --arm full --seed 42 --use-tuned
+python scripts/run_experiment.py --dataset rtiot22  --arm full --seed 42 --use-tuned
+python scripts/run_experiment.py --dataset xiiotid  --arm full --seed 42 --use-tuned
+
+# Run comparators, ablations, or focused controls
+python scripts/run_experiment.py --dataset xiiotid --arm simple  --seed 42 --use-tuned
+python scripts/run_experiment.py --dataset xiiotid --arm ncm     --seed 42 --use-tuned
+python scripts/run_experiment.py --dataset xiiotid --arm fedprok --seed 42 --use-tuned
+python scripts/run_experiment.py --dataset xiiotid --arm full    --seed 42 --use-tuned \
+  --override recurrent-class-prob=0.0
+
+# Quick 1-stage smoke test (2 clients, 64 samples/client)
+python scripts/run_experiment.py --dataset rtiot22 --arm full --seed 42 \
+  --override num-stages=1 rounds-per-stage=1 local-epochs=1 \
+             min-available-clients=2 max-train-samples-per-client=64 max-test-samples-per-client=64
 ```
--->
+
+### 2. Direct Flower 1.45.0 CLI (`flwr run` via SuperLink + Ray)
+
+For isolated distributed simulation and wall-clock runtime profiling (as in Table 10 and Table A.5):
+
+```bash
+export FLWR_HOME="$PWD/.flwr"
+export FLWR_LOCAL_SUPERLINK_HTTP_API_PORT=39145
+export FLWR_DISABLE_RUNTIME_DEPENDENCY_INSTALLATION=1
+
+DATASET_DIR="$PWD/datasets/prepared/rtiot22/seed-42/test"
+(cd fedacm_rtiot22 && flwr run . local \
+  --run-config "dataset-path='$DATASET_DIR' method='fedacm' device='cpu' torch-threads=1" \
+  --federation-config "num-supernodes=10 init-args-num-cpus=8 init-args-num-gpus=0 client-resources-num-cpus=1 client-resources-num-gpus=0.0")
+```
+
+Or use the Flower SuperLink suite launcher `scripts/fcl_suite.py`:
+
+```bash
+python scripts/fcl_suite.py --dataset rtiot22 --suite main \
+  --methods fedacm fedavg --seeds 42 --cpu-optimized \
+  --output-dir outputs/runs/rtiot22-pilot
+```
+
+### 3. Centralized static reference (Table 9)
+
+```bash
+python scripts/centralized_upper_bound.py --dataset rtiot22 --seed 42 --device cpu
+```
+
+---
+
+## Parameters, seeds, and validation protocol
+
+Shared reference defaults (manuscript §4.3, §4.6, and Supplementary Material Table S3):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `prototype-extraction` | `"global"` | Re-extract centroids under aggregated encoder $\phi_{G,r}$ (`"local"` = local-only extraction control) |
+| `empty-client-fallback` | `false` | Empty client partitions contribute zero weight and skip re-extraction |
+| `num-stages` / `rounds-per-stage` | `5` / `2` | 10 communication rounds (budget sweep also tests `5` and `10` rounds/stage) |
+| `local-epochs` / `batch-size` | `3` / `64` | Local optimization per round (Adam, default `learning-rate = 0.001`) |
+| `embedding-dim` | `32` | Latent prototype dimension (unnormalized embeddings) |
+| `partition-alpha` | `0.3` | Dirichlet concentration $\alpha_D$ (sweeps also test `0.05`, `0.7`, `1.0`) |
+| `recurrent-class-prob` | `0.35` | Per-client/stage recurrence probability (`0.0` = zero-recurrence control) |
+| `min-available-clients` | `10` | Federation size (scalability/RACA sweeps also test `50`, `100`, `200`) |
+| `lambda-proto` / `lambda-margin` / `lambda-kd` | `0.25` / `0.05` / `0.05` | $\lambda_P$, $\lambda_M$, $\lambda_{KD}$ in Eq. (2) |
+| `prototype-margin` / `kd-temperature` | `1.0` / `2.0` | $m$, $T_d$ |
+| `memory-eta` / `drift-tau` | `0.65` / `1.0` | $\eta$ in Eq. (8), $\tau$ in Eq. (10a) |
+| `raca-alpha` / `raca-epsilon` | `1.0` / `1e-6` | Support exponent $\alpha$, numerical stability $\varepsilon$ |
+
+Dataset-specific RACA exponents and matched three-candidate validation grids (Table 5):
+
+| Dataset | `raca-beta` | `raca-gamma` | `raca-delta` | FedACM / Simple $\mu_{\mathrm{prox}}$ grid (ref.) |
+|---|---:|---:|---:|---|
+| Edge-IIoTset | 0.25 | 0.10 | 0.02 | `{0.005, 0.01, 0.02}` (0.01) |
+| RT-IoT2022 | 1.00 | 1.00 | 0.10 | `{0.00125, 0.0025, 0.005}` (0.0025) |
+| X-IIoTID | 1.00 | 1.00 | 0.10 | `{0.005, 0.01, 0.02}` (0.01) |
+
+For every tunable method and seed independently, three candidates bracketing its reference parameter ($\times 0.5$, $\times 1$, $\times 2$) are evaluated on the 16% validation split (fitted on the 64% sub-training split), breaking ties in favor of the reference candidate first; the winning setting is then evaluated once on the held-out 20% test split (with preprocessing refitted on the 80% sub-train + validation data). All per-seed scores and selections are recorded in [`artifacts/configs/tuning_selections.json`](artifacts/configs/tuning_selections.json).
+
+**Paired seed schedules** ([`artifacts/configs/seeds.json`](artifacts/configs/seeds.json)):
+- **S15 (15 paired seeds):** `42, 7, 1337, 2025, 2718, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1001` — primary comparison (Table 6, Figs. 2–4), statistical validation (Table 7), binary IDS metrics (Table 8), core ablations (Table 11), exposure audit (Table A.2), and class-level/confusion analyses (Tables A.6–A.9).
+- **S5 (first 5 paired seeds):** `42, 7, 1337, 2025, 2718` — static references (Table 9), communication payload averages (Table 10), secondary ablations (Table 11), RACA factor/scale sweeps (Table 12), zero-recurrence and stability probes (Table 13), heterogeneity and budget sweeps (Tables 14–15, Fig. A.1), focused controls (Table A.3), and prototype diagnostics (Table A.4, Fig. A.2).
+- **Seed 42 (3 serial repetitions):** canonical duplicate split audit (Table A.1) and isolated CPU runtime profiling on Edge-IIoTset with 8 workers and 1 thread/client (Table 10, Table A.5, Fig. 5).
+
+See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for the complete artifact inventory and table-by-table reproduction commands.
+
+---
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).

@@ -1,6 +1,13 @@
-# Versions used for every reported run (Python 3.11).
-flwr[simulation]==1.19.0
+# Core simulation & preprocessing dependencies (tested on Python 3.12.3, Linux)
+# Exact versions used for the manuscript runs:
+#   flwr==1.45.0, ray==2.56.0, torch==2.14.1, numpy==2.5.3,
+#   pandas==3.0.6, scikit-learn==1.9.1, scipy==1.18.1, matplotlib==3.11.2
+flwr[simulation]==1.45.0
 numpy>=1.26.0
 pandas>=2.0.0
 scikit-learn>=1.4.0
 torch>=2.0.0
+
+# Statistical validation and figure reproduction (scripts/reproduce_tables_and_figures.py)
+scipy>=1.12.0
+matplotlib>=3.8.0

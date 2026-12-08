@@ -1,22 +1,3 @@
-"""Method presets and ablation flags.
-
-One implementation covers the seven compared methods: each is a preset over the
-same mechanisms, so all of them share the backbone, the data pipeline, the client
-partitions and the incremental exposure sequence.
-
-    method            aggregate  memory  inference  KD scope  local extra
-    fedavg            yes        --      softmax    --        --
-    fedprox           yes        --      softmax    --        mu_prox
-    fedproto          yes        simple  prototype  --        lambda_P
-    lwf               yes        --      softmax    old       lambda_KD
-    ewc               yes        --      softmax    --        Fisher penalty
-    local-finetuning  no         --      softmax    --        --
-    fedacm            yes        raca    prototype  memory    all of Eq. (2)
-
-The ``ablate-*`` run-config flags switch off one mechanism of the FedACM preset at
-a time.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,6 +7,7 @@ SUPPORTED_METHODS = {
     "fedavg",
     "fedprox",
     "fedproto",
+    "fedprok",
     "fedacm",
     "local-finetuning",
     "lwf",
@@ -206,6 +188,13 @@ def resolve_method_settings(config: dict) -> MethodSettings:
         ),
     }
 
+    settings_by_method["fedprok"] = MethodSettings(
+        method=method, aggregate_model=True, collect_concepts=True, use_memory=True,
+        memory_aggregation="fedprok", inference_mode="softmax", model_aggregation="num-examples",
+        use_fedprox=False, use_proto_loss=False, use_margin_loss=False, use_kd_loss=False,
+        use_ewc=False, use_uncertainty_weight=False, use_dispersion_weight=False,
+        use_temporal_weight=False, use_drift_compensation=False, kd_scope="none",
+    )
     settings = settings_by_method[method]
 
     memory_aggregation = str(
