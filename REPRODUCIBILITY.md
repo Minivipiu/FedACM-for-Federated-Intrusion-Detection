@@ -12,13 +12,13 @@ This guide maps every artifact, script, and reported table or figure in the manu
 | [`artifacts/configs/seeds.json`](artifacts/configs/seeds.json) | Paired seed schedules (S15, S5, seed 42), block mappings, and matched validation grids |
 | [`artifacts/configs/tuning_selections.json`](artifacts/configs/tuning_selections.json) | Complete validation macro-F1 scores and selected hyperparameter candidates for all 8 tunable methods × 3 datasets × 15 seeds |
 | [`artifacts/configs/run_configurations.csv.gz`](artifacts/configs/run_configurations.csv.gz) | Sanitized effective `run_config` JSON for every campaign run |
-| [`artifacts/results/resultados_por_corrida.csv`](artifacts/results/resultados_por_corrida.csv) | Final-round evaluation metrics for every campaign run |
-| [`artifacts/results/metricas_por_ronda.csv`](artifacts/results/metricas_por_ronda.csv) | Per-round metrics across all runs |
-| [`artifacts/results/metricas_por_clase_y_ronda.csv.gz`](artifacts/results/metricas_por_clase_y_ronda.csv.gz) | Per-class, per-round F1/recall/support trajectories |
-| [`artifacts/results/matrices_de_confusion.csv.gz`](artifacts/results/matrices_de_confusion.csv.gz) | Raw unnormalized per-seed confusion matrices across methods and rounds |
-| [`artifacts/results/operacion_por_clase.csv`](artifacts/results/operacion_por_clase.csv) | Per-class TP, FP, FN, recall, and F1 counts |
-| [`artifacts/results/diagnosticos_prototipos.csv`](artifacts/results/diagnosticos_prototipos.csv) | Latent $\ell_2$ geometry, entropy–error correlations, and RACA singleton weight shares (X-IIoTID) |
-| [`artifacts/results/reutilizacion_y_exposicion.csv`](artifacts/results/reutilizacion_y_exposicion.csv) | Stage-wise record reuse, global absence, and client reassignment audit |
+| [`artifacts/results/per_run_results.csv`](artifacts/results/per_run_results.csv) | Final-round evaluation metrics for every campaign run |
+| [`artifacts/results/per_round_metrics.csv`](artifacts/results/per_round_metrics.csv) | Per-round metrics across all runs |
+| [`artifacts/results/per_class_round_metrics.csv.gz`](artifacts/results/per_class_round_metrics.csv.gz) | Per-class, per-round F1/recall/support trajectories |
+| [`artifacts/results/confusion_matrices.csv.gz`](artifacts/results/confusion_matrices.csv.gz) | Raw unnormalized per-seed confusion matrices across methods and rounds |
+| [`artifacts/results/per_class_operating_metrics.csv`](artifacts/results/per_class_operating_metrics.csv) | Per-class TP, FP, FN, recall, and F1 counts |
+| [`artifacts/results/prototype_diagnostics.csv`](artifacts/results/prototype_diagnostics.csv) | Latent $\ell_2$ geometry, entropy–error correlations, and RACA singleton weight shares (X-IIoTID) |
+| [`artifacts/results/class_exposure_audit.csv`](artifacts/results/class_exposure_audit.csv) | Stage-wise record reuse, global absence, and client reassignment audit |
 | [`artifacts/results/cpu_equivalence_extended.csv`](artifacts/results/cpu_equivalence_extended.csv) | Bit-exact equivalence audit of the unified CPU backend (68 unit tests + 28 full runs) |
 
 ## 2. Fast verification from archived artifacts (~15 seconds)
@@ -39,23 +39,23 @@ python scripts/reproduce_tables_and_figures.py --output-dir outputs/reproduced
 
 | Manuscript element | Source artifact(s) | Reproduction command / block |
 |---|---|---|
-| Table 3 (Datasets & widths) | `artifacts/results/tabla03_datasets.csv`, `artifacts/manifests/` | `scripts/reproduce_tables_and_figures.py` |
-| Table 4 (Class schedule & supports) | `artifacts/results/tabla04_calendario.csv` | `scripts/reproduce_tables_and_figures.py` |
-| Table 5 (Validation grids & selections) | `artifacts/results/tabla05_validacion.csv`, `artifacts/configs/tuning_selections.json` | `--block tune` (`scripts/run_experiment.py`) |
-| Table 6, Figs. 2–4 (Main 15-seed benchmark) | `tabla06_principal.csv`, `resultados_por_corrida.csv`, `figura02..04*.csv` | `--block main --use-tuned` |
-| Table 7 (Wilcoxon–Holm & Friedman) | `resultados_por_corrida.csv`, `tabla07_pareada.csv`, `tabla07_friedman.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` |
-| Table 8 (Benign FPR & attack recall) | `nuevas_metricas_ids.csv`, `matrices_de_confusion.csv.gz` | `--block main --use-tuned` |
-| Table 9 (Static upper bounds) | `tabla08_referencias.csv` | `--block static --use-tuned` & `centralized_upper_bound.py` |
-| Table 10, Table A.5, Fig. 5 (Cost & scalability) | `tabla09_comunicacion.csv`, `tabla09_tiempos.csv`, `tiempos_comparadores_10_clientes.csv` | `fcl_suite.py --cpu-optimized` (8 workers, 1 thread/client, seed 42) |
-| Table 11 (Component ablations) | `tabla10_ablaciones.csv`, `resultados_por_corrida.csv` | `--block ablation --use-tuned` (`submitted` = No global re-extraction) |
-| Table 12 (RACA factors & 10/50/100 clients) | `tabla12_factores_raca.csv`, `tabla12_ecosistema_clientes.csv` | `--block raca --use-tuned` |
-| Table 13 (Zero recurrence & probes) | `recurrencia_comparadores.csv`, `recurrencia_pilotos.csv` | `--block absence` & `--block probe` on `xiiotid` |
-| Table 14 (Dirichlet heterogeneity $\alpha_D$) | `tabla11_heterogeneidad.csv` | `--block alpha --use-tuned` |
-| Table 15, Fig. A.1 (Communication budgets) | `tabla13_presupuesto.csv`, `figura_curvas_por_ronda.csv` | `--block rounds --use-tuned` |
-| Table A.1 & A.2 (Split & exposure audits) | `artifacts/manifests/*/seed-42/test/metadata.json`, `reutilizacion_y_exposicion.csv` | `scripts/audit_data_and_exposure.py` |
-| Table A.3 (Matched 5-seed controls) | `nuevos_controles_pareados.csv` | `--block order`, `replay`, `stage1`, `masked`, `absence`, `singleton`, `noise` |
-| Table A.4, Fig. A.2 (Prototype diagnostics) | `diagnosticos_prototipos.csv` | `--block geometry`, `singleton`, `noise` (`prototype-diagnostics=true`) |
-| Tables A.6–A.9 (Per-class & confusion) | `operacion_por_clase.csv`, `matrices_de_confusion.csv.gz` | `--block main --use-tuned` (`capture-confusion=true`) |
+| Table 3 (Datasets & widths) | `artifacts/results/table03_datasets.csv`, `artifacts/manifests/` | `scripts/reproduce_tables_and_figures.py` |
+| Table 4 (Class schedule & supports) | `artifacts/results/table04_class_schedule.csv` | `scripts/reproduce_tables_and_figures.py` |
+| Table 5 (Validation grids & selections) | `artifacts/results/table05_validation_tuning.csv`, `artifacts/configs/tuning_selections.json` | `--block tune` (`scripts/run_experiment.py`) |
+| Table 6, Figs. 2–4 (Main 15-seed benchmark) | `table06_main_results.csv`, `per_run_results.csv`, `fig02..04*.csv` | `--block main --use-tuned` |
+| Table 7 (Wilcoxon–Holm & Friedman) | `per_run_results.csv`, `table07_wilcoxon_holm.csv`, `table07_friedman_tests.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` |
+| Table 8 (Benign FPR & attack recall) | `table08_binary_ids_metrics.csv`, `confusion_matrices.csv.gz` | `--block main --use-tuned` |
+| Table 9 (Static upper bounds) | `table09_static_references.csv` | `--block static --use-tuned` & `centralized_upper_bound.py` |
+| Table 10, Table A.5, Fig. 5 (Cost & scalability) | `table10_communication_cost.csv`, `table10_runtime_scalability.csv`, `tableA5_cost_comparators_10clients.csv` | `fcl_suite.py --cpu-optimized` (8 workers, 1 thread/client, seed 42) |
+| Table 11 (Component ablations) | `table11_ablations.csv`, `per_run_results.csv` | `--block ablation --use-tuned` (`submitted` = No global re-extraction) |
+| Table 12 (RACA factors & 10/50/100 clients) | `table12_raca_factors.csv`, `table12_raca_federation_size.csv` | `--block raca --use-tuned` |
+| Table 13 (Zero recurrence & probes) | `table13_zero_recurrence_methods.csv`, `table13_zero_recurrence_probes.csv` | `--block absence` & `--block probe` on `xiiotid` |
+| Table 14 (Dirichlet heterogeneity $\alpha_D$) | `table14_heterogeneity_alpha.csv` | `--block alpha --use-tuned` |
+| Table 15, Fig. A.1 (Communication budgets) | `table15_communication_budget.csv`, `figA1_learning_curves.csv` | `--block rounds --use-tuned` |
+| Table A.1 & A.2 (Split & exposure audits) | `artifacts/manifests/*/seed-42/test/metadata.json`, `class_exposure_audit.csv` | `scripts/audit_data_and_exposure.py` |
+| Table A.3 (Matched 5-seed controls) | `tableA3_paired_controls.csv` | `--block order`, `replay`, `stage1`, `masked`, `absence`, `singleton`, `noise` |
+| Table A.4, Fig. A.2 (Prototype diagnostics) | `prototype_diagnostics.csv` | `--block geometry`, `singleton`, `noise` (`prototype-diagnostics=true`) |
+| Tables A.6–A.9 (Per-class & confusion) | `per_class_operating_metrics.csv`, `confusion_matrices.csv.gz` | `--block main --use-tuned` (`capture-confusion=true`) |
 
 ## 4. Re-running experiments from raw CSVs
 

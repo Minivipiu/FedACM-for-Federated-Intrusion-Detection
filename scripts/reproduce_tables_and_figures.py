@@ -5,14 +5,14 @@ Reads strictly from the self-contained artifacts in ``artifacts/results/`` and
 ``artifacts/manifests/`` (requiring no raw dataset downloads) and:
   1. Verifies the per-run Macro-F1 / Old-F1 / New-F1 consistency identity and
      recomputes per-dataset Wilcoxon-Holm tests, 95% percentile bootstrap CIs,
-     and cross-dataset Friedman omnibus tests directly from ``resultados_por_corrida.csv``.
+     and cross-dataset Friedman omnibus tests directly from ``per_run_results.csv``.
   2. Emits all 22 empirical LaTeX tables matching the manuscript
      (Tables 3-15 and Appendix Tables A.1-A.9) into ``<output-dir>/tables/all_empirical_tables.tex``.
   3. Generates all 6 empirical vector PDF figures of the manuscript:
-       - Fig. 2:  ``main_f1_comparison.pdf``
-       - Fig. 3:  ``stability_plasticity.pdf``
-       - Fig. 4:  ``per_class_stage_f1.pdf``
-       - Fig. 5:  ``cost_pareto_breakdown.pdf``
+       - Fig. 2:   ``main_f1_comparison.pdf``
+       - Fig. 3:   ``stability_plasticity.pdf``
+       - Fig. 4:   ``per_class_stage_f1.pdf``
+       - Fig. 5:   ``cost_pareto_breakdown.pdf``
        - Fig. A.1: ``learning_curves.pdf``
        - Fig. A.2: ``prototype_diagnostics_plot.pdf``
 
@@ -52,7 +52,7 @@ METHODS = (
     "FedACM",
     "FedACM Simple",
     "FedAvg + NCM",
-    "FedProK adaptado",
+    "FedProK (adapted)",
     "FedProto",
     "EWC",
     "LwF",
@@ -71,14 +71,14 @@ COLORS = (
     "#6b6b6b",  # FedAvg
 )
 SYMBOLS = ("o", "p", "H", "X", "s", "^", "D", "v", "P")
-ARM_TABLE = {"FedProK adaptado": "FedProK", "Local": "Local fine-tuning"}
-ARM_FIGURE = {"FedProK adaptado": "FedProK (adapted)", "Local": "Local fine-tuning"}
+ARM_TABLE = {"FedProK (adapted)": "FedProK", "Local": "Local fine-tuning"}
+ARM_FIGURE = {"Local": "Local fine-tuning"}
 MAIN_ORDER = (
-    "FedACM", "FedACM Simple", "FedAvg + NCM", "FedProK adaptado",
+    "FedACM", "FedACM Simple", "FedAvg + NCM", "FedProK (adapted)",
     "FedAvg", "FedProx", "FedProto", "LwF", "EWC", "Local",
 )
 TUNE_ORDER = (
-    "FedACM", "FedACM Simple", "FedProK adaptado",
+    "FedACM", "FedACM Simple", "FedProK (adapted)",
     "FedAvg", "FedProx", "FedProto", "LwF", "EWC",
 )
 METRIC_LABEL = {
@@ -86,30 +86,6 @@ METRIC_LABEL = {
     "mean_forgetting": "Forgetting",
     "new_class_f1": "New-F1",
     "old_class_f1": "Old-F1",
-}
-CONTROL_LABEL = {
-    "Replay": "Local replay",
-    "Preprocesado inicial": "Stage-1 preprocessing",
-    "Máscara CE": "Seen-class CE",
-    "Orden alternativo": "Alternative order",
-    "Recurrencia cero": "Zero recurrence",
-    "Solo soporte fragmentado": "Support-only under fragmentation",
-    "Ruido benigno con RACA": "Benign noise with RACA",
-    "Ruido benigno con soporte": "Benign noise with support",
-}
-ABLATION_LABEL = {
-    "Full": "Full",
-    "Sin memoria": "No memory",
-    "Solo soporte": "Support only",
-    "Sin compensación": "No drift correction",
-    "Cabeza lineal": "Linear head",
-    "Sin proximal": "No proximal term",
-    "Sin destilación": "No distillation",
-    "Sin alineamiento": "No prototype alignment",
-    "Sin margen": "No prototype margin",
-    "Sin dispersion": "Without compactness",
-    "Sin uncertainty": "Without confidence",
-    "Sin temporal": "Without temporal consistency",
 }
 
 
@@ -223,16 +199,16 @@ def panel(headings, alignment: str, data) -> str:
 
 def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
     """Verify Macro/Old/New identity, Wilcoxon-Holm tests, bootstrap CIs, and Friedman tests."""
-    by_run = load_rows("resultados_por_corrida")
+    by_run = load_rows("per_run_results")
     class_counts = {"Edge-IIoTset": (14, 1), "RT-IoT2022": (11, 1), "X-IIoTID": (8, 2)}
 
     # 1. Verify exact Macro-F1 = (n_old * Old-F1 + n_new * New-F1) / (n_old + n_new) on all main runs
     index: dict[tuple[str, str, int], dict[str, float]] = {}
     checked_identity = 0
     for r in by_run:
-        if r["bloque"] != "main":
+        if r["block"] != "main":
             continue
-        ds, method, seed = r["dataset"], r["método"], int(r["semilla"])
+        ds, method, seed = r["dataset"], r["method"], int(r["seed"])
         mf1, of1, nf1 = float(r["macro_f1"]), float(r["old_class_f1"]), float(r["new_class_f1"])
         n_old, n_new = class_counts[ds]
         recomputed = (n_old * of1 + n_new * nf1) / (n_old + n_new)
@@ -244,15 +220,15 @@ def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
         }
     assert checked_identity == 3 * 12 * 15, f"Expected 540 main-block entries (10 methods + local + linear-head), got {checked_identity}"
 
-    # 2. Verify Wilcoxon-Holm paired tests and 95% bootstrap CIs against tabla07_pareada.csv
+    # 2. Verify Wilcoxon-Holm paired tests and 95% bootstrap CIs against table07_wilcoxon_holm.csv
     archived_paired = {
-        (r["dataset"], r["metric"], r["reference"]): r for r in load_rows("tabla07_pareada")
+        (r["dataset"], r["metric"], r["reference"]): r for r in load_rows("table07_wilcoxon_holm")
     }
     checked_pairs = 0
     for ds in DATASETS:
         ref = "FedAvg" if ds == "X-IIoTID" else "FedProto"
         for metric in ("macro_f1", "mean_forgetting"):
-            arms = ("FedACM Simple", "FedAvg + NCM", "FedProK adaptado", ref)
+            arms = ("FedACM Simple", "FedAvg + NCM", "FedProK (adapted)", ref)
             if ds == "X-IIoTID" and metric == "mean_forgetting":
                 arms = (*arms, "FedProx")
             family = []
@@ -270,14 +246,14 @@ def verify_statistics_and_consistency() -> dict[str, dict[str, float]]:
             for rec in family:
                 arch = archived_paired[ds, metric, rec["arm"]]
                 assert abs(rec["delta_pp"] - float(arch["delta_pp"])) < 1e-9
-                assert abs(rec["lo"] - float(arch["ic_lo_pp"])) < 1e-9
-                assert abs(rec["hi"] - float(arch["ic_hi_pp"])) < 1e-9
+                assert abs(rec["lo"] - float(arch["ci95_low_pp"])) < 1e-9
+                assert abs(rec["hi"] - float(arch["ci95_high_pp"])) < 1e-9
                 assert abs(rec["p"] - float(arch["p"])) < 1e-12
                 assert abs(rec["p_holm"] - float(arch["p_holm"])) < 1e-12
                 checked_pairs += 1
 
-    # 3. Verify Friedman omnibus test across 9 federated methods against tabla07_friedman.csv
-    archived_friedman = {r["metric"]: r for r in load_rows("tabla07_friedman")}
+    # 3. Verify Friedman omnibus test across 9 federated methods against table07_friedman_tests.csv
+    archived_friedman = {r["metric"]: r for r in load_rows("table07_friedman_tests")}
     fed_methods = tuple(m for m in MAIN_ORDER if m != "Local")
     for metric in ("macro_f1", "mean_forgetting"):
         values = [[mean(index[ds, m, s][metric] for ds in DATASETS) for s in SEEDS_15] for m in fed_methods]
@@ -343,16 +319,16 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     def sort_main(items):
         rank = {m: i for i, m in enumerate(MAIN_ORDER)}
-        return sorted(items, key=lambda r: rank.get(r["método"], len(MAIN_ORDER)))
+        return sorted(items, key=lambda r: rank.get(r["method"], len(MAIN_ORDER)))
 
     # Table 3: Dataset characteristics
     add_one(
         "protocol", "protocol", "Dataset characteristics and post-encoding dimensions across 15 seeds",
         ["Dataset", "Source rows", "Features", "Classes", "Test rows"], "lrrrr",
         [
-            (r["dataset"], integer(r["filas"]), span(r["variables mín."], r["variables máx."]),
-             r["clases"], span(r["test mín."], r["test máx."]))
-            for r in load_rows("tabla03_datasets")
+            (r["dataset"], integer(r["rows"]), span(r["features_min"], r["features_max"]),
+             r["classes"], span(r["test_rows_min"], r["test_rows_max"]))
+            for r in load_rows("table03_datasets")
         ],
         r"Grouped splits approximate 64\%/16\%/20\% for sub-training, validation, and test.",
         section="Table 3 (§4.2-4.3)",
@@ -363,9 +339,9 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     for ds in DATASETS:
         t4_data.append(group_row(ds, 5))
         t4_data.extend(
-            (r["etapa"], r["id"], esc(r["clase"]), integer(r["soporte fuente"]),
-             span(r["soporte mínimo test"], r["soporte máximo test"]))
-            for r in load_rows("tabla04_calendario") if r["dataset"] == ds
+            (r["stage"], r["id"], esc(r["class"]), integer(r["source_support"]),
+             span(r["test_support_min"], r["test_support_max"]))
+            for r in load_rows("table04_class_schedule") if r["dataset"] == ds
         )
     add_one(
         "class_stage", "class_stage", "Reference class introduction schedule and per-seed test support across 15 seeds",
@@ -375,7 +351,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table 5: Validation hyperparameters
-    tuning = load_rows("tabla05_validacion")
+    tuning = load_rows("table05_validation_tuning")
     param_labels = {
         "fedprox-mu": r"$\mu_{\mathrm{prox}}$", "ewc-lambda": r"$\lambda_{\mathrm{EWC}}$",
         "lambda-kd": r"$\lambda_{KD}$", "lambda-proto": r"$\lambda_P$",
@@ -383,13 +359,13 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     }
     t5_data = []
     for method in TUNE_ORDER:
-        m_rows = [r for r in tuning if r["método"] == method]
-        row = [arm_tex(method), param_labels[m_rows[0]["parámetro"]]]
+        m_rows = [r for r in tuning if r["method"] == method]
+        row = [arm_tex(method), param_labels[m_rows[0]["parameter"]]]
         for ds in DATASETS:
             cands = [r for r in m_rows if r["dataset"] == ds]
-            counts = Counter(float(r["valor"]) for r in cands if r["seleccionado"] == "True")
+            counts = Counter(float(r["value"]) for r in cands if r["selected"] == "True")
             assert sum(counts.values()) == 15 and len(cands) == 45
-            row.append(", ".join(f"{v:g} ({counts[v]})" for v in sorted({float(r["valor"]) for r in cands})))
+            row.append(", ".join(f"{v:g} ({counts[v]})" for v in sorted({float(r["value"]) for r in cands})))
         t5_data.append(row)
     add_one(
         "hyperparameters", "hyperparameters", "Validation hyperparameter candidates and per-seed selection counts across 15 seeds",
@@ -400,14 +376,14 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     # Table 6: Main 15-seed comparison
     t6_data = []
-    main_rows = load_rows("tabla06_principal")
+    main_rows = load_rows("table06_main_results")
     for ds in DATASETS:
         t6_data.append(group_row(ds, 9))
         for r in sort_main([x for x in main_rows if x["dataset"] == ds]):
             t6_data.append([
-                arm_tex(r["método"]), r["n"], num(r["accuracy"], 4), avg_sd(r["macro_f1"], r["F1 SD"], 4),
+                arm_tex(r["method"]), r["n"], num(r["accuracy"], 4), avg_sd(r["macro_f1"], r["macro_f1_sd"], 4),
                 num(r["weighted_f1"], 4), num(r["new_class_f1"], 4), num(r["old_class_f1"], 4),
-                avg_sd(r["mean_forgetting"], r["olvido SD"], 4), num(r["client_macro_f1"], 4),
+                avg_sd(r["mean_forgetting"], r["forgetting_sd"], 4), num(r["client_macro_f1"], 4),
             ])
     add_one(
         "main_results", "main_results", "Final-round class-incremental intrusion detection results across 15 seeds",
@@ -423,8 +399,8 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         t7_pairs.append(group_row(ds, 7))
         t7_pairs.extend(
             (METRIC_LABEL[r["metric"]], arm_tex(r["reference"]), r["n"], signed(r["delta_pp"], 2),
-             ci_str(r["ic_lo_pp"], r["ic_hi_pp"]), p_value_tex(r["p"]), p_value_tex(r["p_holm"]))
-            for r in load_rows("tabla07_pareada") if r["dataset"] == ds
+             ci_str(r["ci95_low_pp"], r["ci95_high_pp"]), p_value_tex(r["p"]), p_value_tex(r["p_holm"]))
+            for r in load_rows("table07_wilcoxon_holm") if r["dataset"] == ds
         )
     add_table(
         "statistical", "statistical", "Per-dataset paired Wilcoxon comparisons against FedACM and cross-dataset Friedman tests across 15 seeds",
@@ -436,7 +412,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             ("Friedman test across datasets averaged per seed", panel(
                 ["Metric", "$n$", r"$\chi^2$", "$p$"], "lrrr",
                 [(METRIC_LABEL[r["metric"]], r["n"], num(r["statistic"], 2), p_value_tex(r["p"]))
-                 for r in load_rows("tabla07_friedman")],
+                 for r in load_rows("table07_friedman_tests")],
             )),
         ],
         r"$\Delta$ denotes FedACM minus reference in percentage points with 95\% bootstrap CIs.",
@@ -445,12 +421,12 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     # Table 8: Binary IDS metrics
     t8_data = []
-    ids_rows = load_rows("nuevas_metricas_ids")
+    ids_rows = load_rows("table08_binary_ids_metrics")
     for ds in DATASETS:
         t8_data.append(group_row(ds, 4))
         for r in sort_main([x for x in ids_rows if x["dataset"] == ds]):
-            t8_data.append((arm_tex(r["método"]), r["n"], avg_sd(r["FPR benignos"], r["FPR SD"], 4),
-                            avg_sd(r["recall ataques"], r["recall SD"], 4)))
+            t8_data.append((arm_tex(r["method"]), r["n"], avg_sd(r["benign_fpr"], r["benign_fpr_sd"], 4),
+                            avg_sd(r["attack_recall"], r["attack_recall_sd"], 4)))
     add_one(
         "ids_operating_metrics", "ids_operating_metrics",
         r"Final-round benign false positive rate and binary attack recall across 15 seeds (mean $\pm$ SD)",
@@ -460,34 +436,30 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table 9: Static & incremental references
-    lookup_ub = {(r["comparación"], r["dataset"]): r for r in load_rows("tabla08_referencias")}
-    refs = [
-        ("Centralizado estático", "Centralized static"), ("FedAvg estático", "FedAvg static"),
-        ("FedAvg incremental", "FedAvg incremental"), ("FedACM incremental", "FedACM incremental"),
-    ]
+    lookup_ub = {(r["setting"], r["dataset"]): r for r in load_rows("table09_static_references")}
+    refs = ("Centralized static", "FedAvg static", "FedAvg incremental", "FedACM incremental")
     add_one(
         "upper_bounds", "upper_bounds", r"Static and incremental global macro-F1 references across five seeds (mean $\pm$ SD)",
         ["Setting", *DATASETS], "lccc",
-        [(lbl, *(avg_sd(lookup_ub[k, d]["mean"], lookup_ub[k, d]["sd"]) for d in DATASETS)) for k, lbl in refs],
+        [(lbl, *(avg_sd(lookup_ub[lbl, d]["mean"], lookup_ub[lbl, d]["sd"]) for d in DATASETS)) for lbl in refs],
         "Centralized static uses 30 epochs, while FedAvg static runs ten rounds in one stage.",
         section="Table 9 (§5.2)",
     )
 
     # Table 10: Communication & runtime scalability
     comm_rows = [
-        (r["dataset"], r["clientes"], arm_tex(r["método"]), grouped_num(r["parámetros"], 1),
-         num(float(r["downlink B"]) / 1e6, 2), num(float(r["uplink B"]) / 1e6, 2), num(r["MB totales"], 2),
-         num(float(r["reextracción B"]) / 1e6, 2), integer(r["memoria B"]), num(r["% vs FedAvg"], 2))
-        for r in load_rows("tabla09_comunicacion")
+        (r["dataset"], r["clients"], arm_tex(r["method"]), grouped_num(r["parameters"], 1),
+         num(float(r["downlink_bytes"]) / 1e6, 2), num(float(r["uplink_bytes"]) / 1e6, 2), num(r["total_mb"], 2),
+         num(float(r["reextraction_bytes"]) / 1e6, 2), integer(r["memory_bytes"]), num(r["pct_vs_fedavg"], 2))
+        for r in load_rows("table10_communication_cost")
     ]
     time_rows = [
-        (r["clientes"], arm_tex(r["método"]), avg_sd(r["tiempo total s"], r["SD tiempo total"], 2),
+        (r["clients"], arm_tex(r["method"]), avg_sd(r["total_seconds"], r["total_seconds_sd"], 2),
          *(num(r[k], 3) for k in (
-             "fase fit s", "fase reextracción s", "agregación de modelo s", "actualización de memoria s",
-             "fase de evaluación de clientes s", "tiempo cliente medio ponderado de entrenamiento s",
-             "tiempo cliente medio ponderado de extracción s",
+             "fit_seconds", "reextraction_seconds", "model_aggregation_seconds", "memory_update_seconds",
+             "client_eval_seconds", "weighted_client_train_seconds", "weighted_client_extract_seconds",
          )))
-        for r in load_rows("tabla09_tiempos")
+        for r in load_rows("table10_runtime_scalability")
     ]
     add_table(
         "scalability", "scalability",
@@ -507,36 +479,37 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table 11: Component ablations (including No global re-extraction from per-run outputs)
-    abl_rows = load_rows("tabla10_ablaciones")
+    abl_rows = load_rows("table11_ablations")
     t11_data = []
     for ds in DATASETS:
         t11_data.append(group_row(ds, 5))
         ds_abls = [r for r in abl_rows if r["dataset"] == ds]
-        by_name = {r["comparación"]: r for r in ds_abls}
+        by_name = {r["setting"]: r for r in ds_abls}
         nr = no_reextract[ds]
         ordered = [
-            ("Full", by_name["Full"]),
-            ("Sin memoria", by_name["Sin memoria"]),
-            ("Cabeza lineal", by_name["Cabeza lineal"]),
-            ("__no_reextract__", None),
-            ("Solo soporte", by_name["Solo soporte"]),
-            ("Sin compensación", by_name["Sin compensación"]),
-            ("Sin proximal", by_name["Sin proximal"]),
-            ("Sin destilación", by_name["Sin destilación"]),
-            ("Sin alineamiento", by_name["Sin alineamiento"]),
-            ("Sin margen", by_name["Sin margen"]),
+            "Full",
+            "No memory",
+            "Linear head",
+            "No global re-extraction",
+            "Support only",
+            "No drift correction",
+            "No proximal term",
+            "No distillation",
+            "No prototype alignment",
+            "No prototype margin",
         ]
-        for key, rec in ordered:
-            if key == "__no_reextract__":
+        for key in ordered:
+            if key == "No global re-extraction":
                 t11_data.append((
-                    "No global re-extraction", str(nr["n"]), avg_sd(nr["mean"], nr["sd"], 4),
+                    key, str(nr["n"]), avg_sd(nr["mean"], nr["sd"], 4),
                     signed(100.0 * nr["delta"], 2), ci_str(nr["ci_lo"], nr["ci_hi"], 100.0),
                 ))
             else:
+                rec = by_name[key]
                 t11_data.append((
-                    ABLATION_LABEL[key], rec["n"], avg_sd(rec["mean"], rec["sd"], 4),
-                    "--" if key == "Full" else signed(100.0 * float(rec["delta vs Full"]), 2),
-                    "--" if key == "Full" else ci_str(rec["IC95 inf. delta"], rec["IC95 sup. delta"], 100.0),
+                    key, rec["n"], avg_sd(rec["mean"], rec["sd"], 4),
+                    "--" if key == "Full" else signed(100.0 * float(rec["delta_vs_full"]), 2),
+                    "--" if key == "Full" else ci_str(rec["ci95_low_delta"], rec["ci95_high_delta"], 100.0),
                 ))
     add_one(
         "ablations", "ablations", r"Component ablations of FedACM (mean $\pm$ SD) and paired macro-F1 differences ($\Delta$, 95\% bootstrap CI)",
@@ -546,13 +519,13 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table 12: RACA factor analysis & federation size
-    factors = load_rows("tabla12_factores_raca")
-    flookup = {(r["comparación"], r["α"]): r for r in factors}
-    f_names = list(dict.fromkeys(r["comparación"] for r in factors))
-    f_data = [(ABLATION_LABEL[n], *(avg_sd(flookup[n, a]["mean"], flookup[n, a]["sd"], 4) for a in ("0.3", "0.7"))) for n in f_names]
+    factors = load_rows("table12_raca_factors")
+    flookup = {(r["setting"], r["alpha"]): r for r in factors}
+    f_names = list(dict.fromkeys(r["setting"] for r in factors))
+    f_data = [(n, *(avg_sd(flookup[n, a]["mean"], flookup[n, a]["sd"], 4) for a in ("0.3", "0.7"))) for n in f_names]
     eco_data = [
-        (r["dataset"], r["clientes"], r["n"], num(r["Full"], 4), num(r["solo soporte"], 4), signed(100.0 * float(r["delta"]), 2))
-        for r in load_rows("tabla12_ecosistema_clientes")
+        (r["dataset"], r["clients"], r["n"], num(r["full"], 4), num(r["support_only"], 4), signed(100.0 * float(r["delta"]), 2))
+        for r in load_rows("table12_raca_federation_size")
     ]
     add_table(
         "raca_analysis", "raca_analysis",
@@ -567,14 +540,14 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     # Table 13: Zero recurrence (p=0) & exploratory interventions
     z_data = [
-        (arm_tex(r["método"]), num(r["macro_f1 p=.35"], 4), avg_sd(r["macro_f1 p=0"], r["macro_f1 SD p=0"], 4),
-         num(r["old_class_f1 p=0"], 4), num(r["new_class_f1 p=0"], 4), num(r["mean_forgetting p=0"], 4))
-        for r in load_rows("recurrencia_comparadores")
+        (arm_tex(r["method"]), num(r["macro_f1_p035"], 4), avg_sd(r["macro_f1_p0"], r["macro_f1_sd_p0"], 4),
+         num(r["old_class_f1_p0"], 4), num(r["new_class_f1_p0"], 4), num(r["mean_forgetting_p0"], 4))
+        for r in load_rows("table13_zero_recurrence_methods")
     ]
     p_data = [
-        ("Frozen encoder" if "congelado" in r["control exploratorio"] else "Same-record drift",
-         r["p"], avg_sd(r["macro_f1"], r["macro_f1 SD"], 4), num(r["old_class_f1"], 4), num(r["new_class_f1"], 4))
-        for r in load_rows("recurrencia_pilotos")
+        (r["exploratory_intervention"], r["p"], avg_sd(r["macro_f1"], r["macro_f1_sd"], 4),
+         num(r["old_class_f1"], 4), num(r["new_class_f1"], 4))
+        for r in load_rows("table13_zero_recurrence_probes")
     ]
     add_table(
         "zero_recurrence", "zero_recurrence", "Effect of global absence of previously introduced classes ($p=0$) on X-IIoTID across five seeds",
@@ -589,11 +562,11 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     # Table 14 & 15: Heterogeneity & communication budget sweeps
     for name, label, caption, src, levels, methods, sec in [
         ("alpha", "alpha", r"Global macro-F1 (mean $\pm$ SD, five seeds) across Dirichlet heterogeneity concentrations $\alpha_D$",
-         "tabla11_heterogeneidad", ["0.05", "0.3", "1.0"], ("FedACM", "FedProto", "FedAvg"), "Table 14 (§5.5)"),
+         "table14_heterogeneity_alpha", ["0.05", "0.3", "1.0"], ("FedACM", "FedProto", "FedAvg"), "Table 14 (§5.5)"),
         ("rounds", "rounds", r"Global macro-F1 (mean $\pm$ SD, five seeds) across communication budgets per stage",
-         "tabla13_presupuesto", ["2", "5", "10"], ("FedACM", "FedAvg", "FedProto", "FedProK adaptado"), "Table 15 (§5.5)"),
+         "table15_communication_budget", ["2", "5", "10"], ("FedACM", "FedAvg", "FedProto", "FedProK (adapted)"), "Table 15 (§5.5)"),
     ]:
-        lkp = {(r["dataset"], r["arm"], r["comparación"]): r for r in load_rows(src)}
+        lkp = {(r["dataset"], r["arm"], r["setting"]): r for r in load_rows(src)}
         s_data = []
         for ds in DATASETS:
             s_data.append(group_row(ds, 1 + len(levels)))
@@ -619,7 +592,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table A.2: Exposure audit
-    exposure = load_rows("reutilizacion_y_exposicion")
+    exposure = load_rows("class_exposure_audit")
     a2_data = []
     for slug, ds in zip(DATASET_SLUGS, DATASETS, strict=True):
         for scenario in ("reference", "no-recurrence"):
@@ -642,18 +615,18 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table A.3: Paired controls
-    controls = load_rows("nuevos_controles_pareados")
-    c_idx = {(r["dataset"], r["control"], r["método"], r["métrica"]): r for r in controls}
+    controls = load_rows("tableA3_paired_controls")
+    c_idx = {(r["dataset"], r["control"], r["method"], r["metric"]): r for r in controls}
     a3_data = []
     for ds in ("Edge-IIoTset", "X-IIoTID"):
         a3_data.append(group_row(ds, 8))
-        for r in (x for x in controls if x["dataset"] == ds and x["métrica"] == "macro_f1"):
-            ctrl, m = r["control"], r["método"]
-            if ctrl == "Encoder global":
+        for r in (x for x in controls if x["dataset"] == ds and x["metric"] == "macro_f1"):
+            ctrl, m = r["control"], r["method"]
+            if ctrl == "Global encoder":
                 continue
             a3_data.append((
-                CONTROL_LABEL[ctrl], arm_tex(m), r["n"], num(r["referencia"], 4), num(r["intervención"], 4),
-                signed_sd(100.0 * float(r["delta"]), 100.0 * float(r["delta SD"]), 2),
+                ctrl, arm_tex(m), r["n"], num(r["reference"], 4), num(r["intervention"], 4),
+                signed_sd(100.0 * float(r["delta"]), 100.0 * float(r["delta_sd"]), 2),
                 signed(100.0 * float(c_idx[ds, ctrl, m, "old_class_f1"]["delta"]), 2),
                 signed(100.0 * float(c_idx[ds, ctrl, m, "new_class_f1"]["delta"]), 2),
             ))
@@ -666,18 +639,18 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table A.4: Prototype diagnostics
-    diag = load_rows("diagnosticos_prototipos")
-    geom = [r for r in diag if r["bloque"] == "geometry"]
+    diag = load_rows("prototype_diagnostics")
+    geom = [r for r in diag if r["block"] == "geometry"]
     g_keys = [
-        ("Local candidate error", "error candidato local L2"),
-        ("Global candidate error", "error candidato global L2"),
-        ("Same-record encoder displacement", "deriva mismos registros L2"),
-        ("Fixed-encoder client-mixture shift", "desplazamiento mezcla encoder fijo L2"),
-        ("Inter-centroid distance", "distancia mediana entre centros L2"),
-        ("Within-client class dispersion", "dispersión media local L2"),
-        ("Stored memory displacement", "desplazamiento memoria L2"),
-        ("Entropy--error Spearman, support $>5$", "rho entropía-error >5"),
-        ("Entropy--error Spearman, support $=1$", "rho entropía-error n=1"),
+        ("Local candidate error", "local_candidate_error_l2"),
+        ("Global candidate error", "global_candidate_error_l2"),
+        ("Same-record encoder displacement", "same_record_drift_l2"),
+        ("Fixed-encoder client-mixture shift", "fixed_encoder_mixture_shift_l2"),
+        ("Inter-centroid distance", "median_inter_centroid_distance_l2"),
+        ("Within-client class dispersion", "mean_local_dispersion_l2"),
+        ("Stored memory displacement", "memory_displacement_l2"),
+        ("Entropy--error Spearman, support $>5$", "entropy_error_spearman_gt5"),
+        ("Entropy--error Spearman, support $=1$", "entropy_error_spearman_n1"),
     ]
     g_data = []
     for lbl, k in g_keys:
@@ -691,14 +664,14 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
         ("singleton-support", "Fragmented support"), ("noise", "Noisy RACA"),
         ("noise-clean-support", "Clean support"), ("noise-support", "Noisy support"),
     ]:
-        sub = [r for r in diag if r["bloque"] == blk]
-        comp = [r for r in sub if r["competencia singleton"] == "True"]
-        sh = [float(r["peso singletones"]) for r in comp]
+        sub = [r for r in diag if r["block"] == blk]
+        comp = [r for r in sub if r["has_singleton_competition"] == "True"]
+        sh = [float(r["singleton_weight_share"]) for r in comp]
         s_counts.append((
-            lbl, len(sub), sum(int(r["singletones"]) for r in sub),
-            integer(sum(int(r["aportes"]) for r in sub)), len(comp),
+            lbl, len(sub), sum(int(r["singletons"]) for r in sub),
+            integer(sum(int(r["contributions"]) for r in sub)), len(comp),
             sci_or_fixed(median(sh)) if sh else "--",
-            num(median(float(r["peso máximo"]) for r in sub)),
+            num(median(float(r["max_client_weight"]) for r in sub)),
         ))
     add_table(
         "prototype_diagnostics", "prototype_diagnostics", "Latent geometry and aggregation-weight diagnostics on X-IIoTID across five seeds",
@@ -715,9 +688,9 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     # Table A.5: Cost comparators
     a5_data = [
-        (arm_tex(r["método"]), avg_sd(r["tiempo total s"], r["tiempo total SD"], 2),
-         *(num(r[k], 3) for k in ("fase fit s", "reextracción s", "evaluación de clientes s", "MB totales", "macro-F1 semilla 42")))
-        for r in load_rows("tiempos_comparadores_10_clientes")
+        (arm_tex(r["method"]), avg_sd(r["total_seconds"], r["total_seconds_sd"], 2),
+         *(num(r[k], 3) for k in ("fit_seconds", "reextraction_seconds", "client_eval_seconds", "total_mb", "macro_f1_seed42")))
+        for r in load_rows("tableA5_cost_comparators_10clients")
     ]
     add_one(
         "cost_comparators", "cost_comparators",
@@ -729,19 +702,19 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
     )
 
     # Table A.6: Per-class operating metrics
-    classes = load_rows("tabla04_calendario")
-    f1_s5 = {(r["dataset"], r["id"]): r for r in load_rows("figura04_f1_por_clase") if r["etapa"] == "5"}
-    ops = [r for r in load_rows("operacion_por_clase") if r["bloque"] == "main" and r["método"] == "FedACM"]
+    classes = load_rows("table04_class_schedule")
+    f1_s5 = {(r["dataset"], r["id"]): r for r in load_rows("fig04_per_class_stage_f1") if r["stage"] == "5"}
+    ops = [r for r in load_rows("per_class_operating_metrics") if r["block"] == "main" and r["method"] == "FedACM"]
     a6_data = []
     for ds in DATASETS:
         a6_data.append(group_row(ds, 8))
         for r in sorted((x for x in classes if x["dataset"] == ds), key=lambda x: int(x["id"])):
-            vals = [o for o in ops if o["dataset"] == ds and o["clase"] == r["clase"]]
+            vals = [o for o in ops if o["dataset"] == ds and o["class"] == r["class"]]
             assert len(vals) == 15
             fr = f1_s5[ds, r["id"]]
             a6_data.append((
-                r["id"], esc(r["clase"]), span(r["soporte mínimo test"], r["soporte máximo test"]),
-                avg_sd(fr["f1 medio"], fr["f1 SD"], 4), num(mean(float(o["recall"]) for o in vals), 4),
+                r["id"], esc(r["class"]), span(r["test_support_min"], r["test_support_max"]),
+                avg_sd(fr["f1_mean"], fr["f1_sd"], 4), num(mean(float(o["recall"]) for o in vals), 4),
                 *(integer(sum(int(o[k]) for o in vals)) for k in ("TP", "FP", "FN")),
             ))
     add_one(
@@ -755,13 +728,13 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
 
     # Tables A.7-A.9: Row-normalized confusion matrices (FedACM & FedACM Simple)
     matrices: dict[tuple[str, str], Counter] = defaultdict(Counter)
-    for r in load_rows("matrices_de_confusion"):
-        if r["bloque"] == "main" and r["ronda"] == "10" and r["método"] in {"FedACM", "FedACM Simple"}:
-            matrices[r["dataset"], r["método"]][r["real"], r["predicción"]] += int(r["recuento"])
+    for r in load_rows("confusion_matrices"):
+        if r["block"] == "main" and r["round"] == "10" and r["method"] in {"FedACM", "FedACM Simple"}:
+            matrices[r["dataset"], r["method"]][r["true_class"], r["predicted_class"]] += int(r["count"])
     for idx, (ds, slug) in enumerate(zip(DATASETS, DATASET_SLUGS, strict=True), start=7):
         ordered = sorted((x for x in classes if x["dataset"] == ds), key=lambda x: int(x["id"]))
         ids = [x["id"] for x in ordered]
-        names = [x["clase"] for x in ordered]
+        names = [x["class"] for x in ordered]
         panels = []
         for method in ("FedACM", "FedACM Simple"):
             cnt = matrices[ds, method]
@@ -773,7 +746,7 @@ def build_empirical_tables(no_reextract: dict[str, dict[str, float]]) -> str:
             f"confusion_{slug}", f"confusion_{slug}",
             rf"Final-round row-normalized confusion matrices (\%) of FedACM and FedACM Simple on {ds} across 15 seeds",
             panels,
-            "Percentages are computed from summed confusion counts over 15 seeds. Raw per-seed counts are stored in artifacts/results/matrices_de_confusion.csv.gz.",
+            "Percentages are computed from summed confusion counts over 15 seeds. Raw per-seed counts are stored in artifacts/results/confusion_matrices.csv.gz.",
             wide=True, size="scriptsize", section=f"Table A.{idx} (Appendix A.3)",
         )
 
@@ -820,12 +793,12 @@ def generate_figures(fig_dir: Path) -> list[Path]:
     })
 
     # Fig. 2: Main F1 and Forgetting comparison
-    src2 = {(r["dataset"], r["método"]): r for r in load_rows("figura02_macro_y_olvido")}
+    src2 = {(r["dataset"], r["method"]): r for r in load_rows("fig02_macro_f1_forgetting")}
     fig, axes = plt.subplots(1, 2, figsize=(7.15, 3.05))
     fig.subplots_adjust(left=0.069, right=0.987, bottom=0.088, top=0.735, wspace=0.16)
     for j, (metric, sd_col, title, ymax, tick) in enumerate([
-        ("macro_f1", "F1 SD", "Global macro-F1  $\\uparrow$", 0.8, 0.1),
-        ("mean_forgetting", "olvido SD", "Forgetting  $\\downarrow$", 0.5, 0.05),
+        ("macro_f1", "macro_f1_sd", "Global macro-F1  $\\uparrow$", 0.8, 0.1),
+        ("mean_forgetting", "forgetting_sd", "Forgetting  $\\downarrow$", 0.5, 0.05),
     ]):
         ax = axes[j]
         for i, method in enumerate(METHODS):
@@ -853,7 +826,7 @@ def generate_figures(fig_dir: Path) -> list[Path]:
     written.append(p2)
 
     # Fig. 3: Stability-Plasticity breakdown
-    src3 = {(r["dataset"], r["método"]): r for r in load_rows("figura03_estabilidad_plasticidad")}
+    src3 = {(r["dataset"], r["method"]): r for r in load_rows("fig03_stability_plasticity")}
     fig, axes = plt.subplots(1, 3, figsize=(7.15, 2.80))
     fig.subplots_adjust(left=0.069, right=0.987, bottom=0.095, top=0.710, wspace=0.265)
     for j, (metric, title, ymax, tick) in enumerate([
@@ -886,18 +859,18 @@ def generate_figures(fig_dir: Path) -> list[Path]:
     written.append(p3)
 
     # Fig. 4: Per-class stage F1 heatmap
-    src4 = load_rows("figura04_f1_por_clase")
-    counts = load_rows("tabla04_calendario")
+    src4 = load_rows("fig04_per_class_stage_f1")
+    counts = load_rows("table04_class_schedule")
     fig, axes = plt.subplots(1, 3, figsize=(7.16, 3.0))
     fig.subplots_adjust(left=0.058, right=0.888, bottom=0.123, top=0.922, wspace=0.137)
     cmap = plt.get_cmap("Blues").with_extremes(bad="#e4e4e4")
     for j, ds in enumerate(DATASETS):
         sched = [r for r in counts if r["dataset"] == ds]
         n_cls = len(sched)
-        rare = int(min(sched, key=lambda x: int(x["soporte fuente"]))["id"])
+        rare = int(min(sched, key=lambda x: int(x["source_support"]))["id"])
         vals = np.full((n_cls, 5), np.nan)
         for row in (r for r in src4 if r["dataset"] == ds):
-            vals[int(row["id"]), int(row["etapa"]) - 1] = float(row["f1 medio"])
+            vals[int(row["id"]), int(row["stage"]) - 1] = float(row["f1_mean"])
         ax = axes[j]
         mesh = ax.pcolormesh(vals, cmap=cmap, vmin=0, vmax=1, edgecolors="white", linewidth=0.38)
         ax.set_ylim(n_cls, 0)
@@ -926,22 +899,22 @@ def generate_figures(fig_dir: Path) -> list[Path]:
     written.append(p4)
 
     # Fig. 5: Cost breakdown & Pareto frontier
-    comp_cost = {r["método"]: r for r in load_rows("tiempos_comparadores_10_clientes")}
-    scale_cost = {(int(r["clientes"]), r["método"]): r for r in load_rows("tabla09_tiempos")}
+    comp_cost = {r["method"]: r for r in load_rows("tableA5_cost_comparators_10clients")}
+    scale_cost = {(int(r["clients"]), r["method"]): r for r in load_rows("table10_runtime_scalability")}
     comm_200 = {
-        r["método"]: float(r["MB totales"])
-        for r in load_rows("tabla09_comunicacion")
-        if r["dataset"] == "Edge-IIoTset" and int(r["clientes"]) == 200
+        r["method"]: float(r["total_mb"])
+        for r in load_rows("table10_communication_cost")
+        if r["dataset"] == "Edge-IIoTset" and int(r["clients"]) == 200
     }
-    main_edge = {r["método"]: r for r in load_rows("tabla06_principal") if r["dataset"] == "Edge-IIoTset"}
+    main_edge = {r["method"]: r for r in load_rows("table06_main_results") if r["dataset"] == "Edge-IIoTset"}
     fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(7.15, 3.05), gridspec_kw={"width_ratios": [1.28, 1.0]})
     fig.subplots_adjust(left=0.165, right=0.982, bottom=0.15, top=0.80, wspace=0.31)
     bar_entries = [
-        ("FedAvg", 10, comp_cost["FedAvg"], float(comp_cost["FedAvg"]["MB totales"])),
-        ("FedProK adaptado", 10, comp_cost["FedProK adaptado"], float(comp_cost["FedProK adaptado"]["MB totales"])),
-        ("FedAvg + NCM", 10, comp_cost["FedAvg + NCM"], float(comp_cost["FedAvg + NCM"]["MB totales"])),
-        ("FedACM", 10, comp_cost["FedACM"], float(comp_cost["FedACM"]["MB totales"])),
-        ("FedACM Simple", 10, comp_cost["FedACM Simple"], float(comp_cost["FedACM Simple"]["MB totales"])),
+        ("FedAvg", 10, comp_cost["FedAvg"], float(comp_cost["FedAvg"]["total_mb"])),
+        ("FedProK (adapted)", 10, comp_cost["FedProK (adapted)"], float(comp_cost["FedProK (adapted)"]["total_mb"])),
+        ("FedAvg + NCM", 10, comp_cost["FedAvg + NCM"], float(comp_cost["FedAvg + NCM"]["total_mb"])),
+        ("FedACM", 10, comp_cost["FedACM"], float(comp_cost["FedACM"]["total_mb"])),
+        ("FedACM Simple", 10, comp_cost["FedACM Simple"], float(comp_cost["FedACM Simple"]["total_mb"])),
         None,
         ("FedAvg", 200, scale_cost[200, "FedAvg"], comm_200["FedAvg"]),
         ("FedACM", 200, scale_cost[200, "FedACM"], comm_200["FedACM"]),
@@ -954,11 +927,11 @@ def generate_figures(fig_dir: Path) -> list[Path]:
             ax_l.axhline(idx_b, color="#999999", lw=0.65, ls="--")
             continue
         m_name, n_cl, rec, mb = entry
-        tot = float(rec["tiempo total s"])
-        sd = float(rec.get("tiempo total SD", rec.get("SD tiempo total")))
-        fit_t = float(rec["fase fit s"])
-        reex_t = float(rec.get("reextracción s", rec.get("fase reextracción s")))
-        ev_t = float(rec.get("evaluación de clientes s", rec.get("fase de evaluación de clientes s")))
+        tot = float(rec["total_seconds"])
+        sd = float(rec["total_seconds_sd"])
+        fit_t = float(rec["fit_seconds"])
+        reex_t = float(rec["reextraction_seconds"])
+        ev_t = float(rec["client_eval_seconds"])
         other_t = max(0.0, tot - fit_t - reex_t - ev_t)
         left = 0.0
         for val, col in zip((fit_t, reex_t, ev_t, other_t), seg_colors):
@@ -983,13 +956,13 @@ def generate_figures(fig_dir: Path) -> list[Path]:
                 loc="lower center", bbox_to_anchor=(0.47, 1.07), ncol=2, frameon=False, fontsize=6.6,
                 handlelength=1.1, columnspacing=0.85, labelspacing=0.25)
 
-    pareto_methods = ("FedAvg", "FedProK adaptado", "FedAvg + NCM", "FedACM", "FedACM Simple")
+    pareto_methods = ("FedAvg", "FedProK (adapted)", "FedAvg + NCM", "FedACM", "FedACM Simple")
     m_to_idx = {m: i for i, m in enumerate(METHODS)}
     frontier = []
     for m in pareto_methods:
         rec = comp_cost[m]
-        x, xsd = float(rec["tiempo total s"]), float(rec["tiempo total SD"])
-        y, ysd = float(main_edge[m]["macro_f1"]), float(main_edge[m]["F1 SD"])
+        x, xsd = float(rec["total_seconds"]), float(rec["total_seconds_sd"])
+        y, ysd = float(main_edge[m]["macro_f1"]), float(main_edge[m]["macro_f1_sd"])
         ci = m_to_idx[m]
         ax_r.errorbar(
             x, y, xerr=xsd, yerr=ysd, fmt=SYMBOLS[ci], color=COLORS[ci],
@@ -1002,16 +975,16 @@ def generate_figures(fig_dir: Path) -> list[Path]:
     frontier.sort(key=lambda t: t[0])
     ax_r.plot([p[0] for p in frontier], [p[1] for p in frontier], color="#555555", ls="--", lw=0.8, alpha=0.65, zorder=2, label="Pareto frontier")
     offsets = {
-        "FedAvg": (20.75, 0.405, "left"), "FedProK adaptado": (25.10, 0.255, "left"),
+        "FedAvg": (20.75, 0.405, "left"), "FedProK (adapted)": (25.10, 0.255, "left"),
         "FedAvg + NCM": (24.55, 0.555, "right"), "FedACM": (27.30, 0.618, "right"),
         "FedACM Simple": (29.00, 0.410, "right"),
     }
     for m in pareto_methods:
         rec = comp_cost[m]
-        x, y, mb = float(rec["tiempo total s"]), float(main_edge[m]["macro_f1"]), float(rec["MB totales"])
+        x, y, mb = float(rec["total_seconds"]), float(main_edge[m]["macro_f1"]), float(rec["total_mb"])
         tx, ty, ha = offsets[m]
         ci = m_to_idx[m]
-        short_lbl = "FedProK (adapted)\n" if m == "FedProK adaptado" else ("FedACM Simple\n" if m == "FedACM Simple" else f"{arm_fig(m)} ")
+        short_lbl = "FedProK (adapted)\n" if m == "FedProK (adapted)" else ("FedACM Simple\n" if m == "FedACM Simple" else f"{arm_fig(m)} ")
         ax_r.annotate(
             f"{short_lbl}({mb:.1f} MB)", xy=(x, y), xytext=(tx, ty), ha=ha, va="center",
             fontsize=6.0, color=COLORS[ci], fontweight="bold" if m == "FedACM" else "normal",
@@ -1035,19 +1008,19 @@ def generate_figures(fig_dir: Path) -> list[Path]:
 
     # Fig. A.1: Round-wise learning curves
     curves: dict[tuple[str, int, str], list[dict[str, str]]] = defaultdict(list)
-    for row in load_rows("figura_curvas_por_ronda"):
-        curves[row["dataset"], int(row["rondas por etapa"]), row["método"]].append(row)
+    for row in load_rows("figA1_learning_curves"):
+        curves[row["dataset"], int(row["rounds_per_stage"]), row["method"]].append(row)
     fig, axes = plt.subplots(3, 3, figsize=(7.15, 5.50), sharey=True)
     fig.subplots_adjust(left=0.085, right=0.985, bottom=0.08, top=0.86, wspace=0.18, hspace=0.45)
-    lc_colors = {"FedACM": COLORS[0], "FedProto": COLORS[4], "FedAvg": COLORS[-1], "FedProK adaptado": COLORS[3]}
+    lc_colors = {"FedACM": COLORS[0], "FedProto": COLORS[4], "FedAvg": COLORS[-1], "FedProK (adapted)": COLORS[3]}
     for i, ds in enumerate(DATASETS):
         for j, budget in enumerate((2, 5, 10)):
             ax = axes[i, j]
             for method, col in lc_colors.items():
-                pts = sorted(curves[ds, budget, method], key=lambda r: int(r["ronda"]))
-                x = [int(r["ronda"]) for r in pts]
-                y = np.array([float(r["macro F1 medio"]) for r in pts])
-                sd = np.array([float(r["SD"]) for r in pts])
+                pts = sorted(curves[ds, budget, method], key=lambda r: int(r["round"]))
+                x = [int(r["round"]) for r in pts]
+                y = np.array([float(r["macro_f1_mean"]) for r in pts])
+                sd = np.array([float(r["sd"]) for r in pts])
                 ax.plot(x, y, color=col, linewidth=1.1, label=arm_fig(method))
                 ax.fill_between(x, np.maximum(0, y - sd), np.minimum(1, y + sd), color=col, alpha=0.12, linewidth=0)
             for stage in range(1, 5):
@@ -1070,16 +1043,16 @@ def generate_figures(fig_dir: Path) -> list[Path]:
     written.append(pa1)
 
     # Fig. A.2: Prototype geometry & weight concentration diagnostics
-    diag = load_rows("diagnosticos_prototipos")
-    geom = [r for r in diag if r["bloque"] == "geometry"]
+    diag = load_rows("prototype_diagnostics")
+    geom = [r for r in diag if r["block"] == "geometry"]
     geom_specs = [
-        ("Inter-centroid distance", "distancia mediana entre centros L2", "#17969e"),
-        ("Local-enc. candidate error", "error candidato local L2", "#c64e54"),
-        ("Global-enc. candidate error", "error candidato global L2", "#1f4e79"),
-        ("Same-record encoder drift", "deriva mismos registros L2", "#d07a2d"),
-        ("Fixed-enc. mixture shift", "desplazamiento mezcla encoder fijo L2", "#5aa6d8"),
-        ("Within-client dispersion", "dispersión media local L2", "#6b6b6b"),
-        ("Stored memory displacement", "desplazamiento memoria L2", "#8e5ea2"),
+        ("Inter-centroid distance", "median_inter_centroid_distance_l2", "#17969e"),
+        ("Local-enc. candidate error", "local_candidate_error_l2", "#c64e54"),
+        ("Global-enc. candidate error", "global_candidate_error_l2", "#1f4e79"),
+        ("Same-record encoder drift", "same_record_drift_l2", "#d07a2d"),
+        ("Fixed-enc. mixture shift", "fixed_encoder_mixture_shift_l2", "#5aa6d8"),
+        ("Within-client dispersion", "mean_local_dispersion_l2", "#6b6b6b"),
+        ("Stored memory displacement", "memory_displacement_l2", "#8e5ea2"),
     ]
     fig, (ax_g, ax_w) = plt.subplots(1, 2, figsize=(7.15, 3.22), gridspec_kw={"width_ratios": [1.18, 1.0]})
     fig.subplots_adjust(left=0.225, right=0.986, bottom=0.155, top=0.805, wspace=0.58)
@@ -1122,10 +1095,10 @@ def generate_figures(fig_dir: Path) -> list[Path]:
             ax_w.axhline(idx_c, color="#999999", lw=0.6, ls="--")
             continue
         blk, lbl = item
-        sub = [r for r in diag if r["bloque"] == blk]
-        comp = [r for r in sub if r["competencia singleton"] == "True"]
-        sh = [float(r["peso singletones"]) for r in comp]
-        mw = [float(r["peso máximo"]) for r in sub]
+        sub = [r for r in diag if r["block"] == blk]
+        comp = [r for r in sub if r["has_singleton_competition"] == "True"]
+        sh = [float(r["singleton_weight_share"]) for r in comp]
+        mw = [float(r["max_client_weight"]) for r in sub]
         s_q25, s_med, s_q75 = np.quantile(sh, [0.25, 0.50, 0.75])
         m_q25, m_med, m_q75 = np.quantile(mw, [0.25, 0.50, 0.75])
         bh = 0.34

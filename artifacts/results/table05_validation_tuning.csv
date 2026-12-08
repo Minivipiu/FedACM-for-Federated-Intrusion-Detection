@@ -1,0 +1,1081 @@
+dataset,seed,method,parameter,value,macro_f1_validation,selected
+Edge-IIoTset,7,EWC,ewc-lambda,0.05,0.2882890427948973,False
+Edge-IIoTset,7,EWC,ewc-lambda,0.025,0.28019677929967435,False
+Edge-IIoTset,7,EWC,ewc-lambda,0.1,0.30590003142285543,True
+Edge-IIoTset,7,FedAvg,learning-rate,0.001,0.23209535829830066,False
+Edge-IIoTset,7,FedAvg,learning-rate,0.0005,0.2296397174493288,False
+Edge-IIoTset,7,FedAvg,learning-rate,0.002,0.24127333122678213,True
+Edge-IIoTset,7,FedProK (adapted),fedprok-translation-weight,1.0,0.29544507633292766,True
+Edge-IIoTset,7,FedProK (adapted),fedprok-translation-weight,0.5,0.24174901657251027,False
+Edge-IIoTset,7,FedProK (adapted),fedprok-translation-weight,2.0,0.26838945029244055,False
+Edge-IIoTset,7,FedProto,lambda-proto,0.25,0.4237662790083892,True
+Edge-IIoTset,7,FedProto,lambda-proto,0.125,0.2781408722651145,False
+Edge-IIoTset,7,FedProto,lambda-proto,0.5,0.33472167597669833,False
+Edge-IIoTset,7,FedProx,fedprox-mu,0.01,0.1748360662362725,False
+Edge-IIoTset,7,FedProx,fedprox-mu,0.005,0.25171249311201865,True
+Edge-IIoTset,7,FedProx,fedprox-mu,0.02,0.17214570271849416,False
+Edge-IIoTset,7,FedACM,fedprox-mu,0.01,0.5468851586257728,True
+Edge-IIoTset,7,FedACM,fedprox-mu,0.005,0.5119508174428374,False
+Edge-IIoTset,7,FedACM,fedprox-mu,0.02,0.5444535285878173,False
+Edge-IIoTset,7,LwF,lambda-kd,0.1,0.3358050414552291,True
+Edge-IIoTset,7,LwF,lambda-kd,0.05,0.27097635115746743,False
+Edge-IIoTset,7,LwF,lambda-kd,0.2,0.31569715764324185,False
+Edge-IIoTset,7,FedACM Simple,fedprox-mu,0.01,0.5450315344737972,True
+Edge-IIoTset,7,FedACM Simple,fedprox-mu,0.005,0.5148251272622726,False
+Edge-IIoTset,7,FedACM Simple,fedprox-mu,0.02,0.5430687305885232,False
+Edge-IIoTset,42,EWC,ewc-lambda,0.05,0.25267690244023816,False
+Edge-IIoTset,42,EWC,ewc-lambda,0.025,0.2760215080344148,True
+Edge-IIoTset,42,EWC,ewc-lambda,0.1,0.2292397633040517,False
+Edge-IIoTset,42,FedAvg,learning-rate,0.001,0.23617438243259706,False
+Edge-IIoTset,42,FedAvg,learning-rate,0.0005,0.31579702612248917,True
+Edge-IIoTset,42,FedAvg,learning-rate,0.002,0.2090031914886876,False
+Edge-IIoTset,42,FedProK (adapted),fedprok-translation-weight,1.0,0.3255464809366016,False
+Edge-IIoTset,42,FedProK (adapted),fedprok-translation-weight,0.5,0.35480709936943927,True
+Edge-IIoTset,42,FedProK (adapted),fedprok-translation-weight,2.0,0.33970092948205455,False
+Edge-IIoTset,42,FedProto,lambda-proto,0.25,0.30016931633546545,False
+Edge-IIoTset,42,FedProto,lambda-proto,0.125,0.30505835868074793,False
+Edge-IIoTset,42,FedProto,lambda-proto,0.5,0.40578562986576755,True
+Edge-IIoTset,42,FedProx,fedprox-mu,0.01,0.2020284397792885,False
+Edge-IIoTset,42,FedProx,fedprox-mu,0.005,0.23038728537025796,True
+Edge-IIoTset,42,FedProx,fedprox-mu,0.02,0.16330424249978595,False
+Edge-IIoTset,42,FedACM,fedprox-mu,0.01,0.4980232644583431,False
+Edge-IIoTset,42,FedACM,fedprox-mu,0.005,0.5059180839880558,True
+Edge-IIoTset,42,FedACM,fedprox-mu,0.02,0.45702157011467237,False
+Edge-IIoTset,42,LwF,lambda-kd,0.1,0.2673056598202511,False
+Edge-IIoTset,42,LwF,lambda-kd,0.05,0.2732577053707372,True
+Edge-IIoTset,42,LwF,lambda-kd,0.2,0.272934276026138,False
+Edge-IIoTset,42,FedACM Simple,fedprox-mu,0.01,0.49649658601387603,False
+Edge-IIoTset,42,FedACM Simple,fedprox-mu,0.005,0.5069575389843118,True
+Edge-IIoTset,42,FedACM Simple,fedprox-mu,0.02,0.45604888048635234,False
+Edge-IIoTset,101,EWC,ewc-lambda,0.05,0.22415991021798393,False
+Edge-IIoTset,101,EWC,ewc-lambda,0.025,0.2350344374965374,False
+Edge-IIoTset,101,EWC,ewc-lambda,0.1,0.28190828548856356,True
+Edge-IIoTset,101,FedAvg,learning-rate,0.001,0.20653585774997904,False
+Edge-IIoTset,101,FedAvg,learning-rate,0.0005,0.21065950436111874,True
+Edge-IIoTset,101,FedAvg,learning-rate,0.002,0.20842898301317875,False
+Edge-IIoTset,101,FedProK (adapted),fedprok-translation-weight,1.0,0.20394188967337457,False
+Edge-IIoTset,101,FedProK (adapted),fedprok-translation-weight,0.5,0.20327802997438493,False
+Edge-IIoTset,101,FedProK (adapted),fedprok-translation-weight,2.0,0.22396583484508328,True
+Edge-IIoTset,101,FedProto,lambda-proto,0.25,0.3140953468033098,True
+Edge-IIoTset,101,FedProto,lambda-proto,0.125,0.2381140295881655,False
+Edge-IIoTset,101,FedProto,lambda-proto,0.5,0.2760749210148197,False
+Edge-IIoTset,101,FedProx,fedprox-mu,0.01,0.28108869798215413,True
+Edge-IIoTset,101,FedProx,fedprox-mu,0.005,0.23322133750628576,False
+Edge-IIoTset,101,FedProx,fedprox-mu,0.02,0.26392530941422765,False
+Edge-IIoTset,101,FedACM,fedprox-mu,0.01,0.5320611627884669,True
+Edge-IIoTset,101,FedACM,fedprox-mu,0.005,0.528589686701618,False
+Edge-IIoTset,101,FedACM,fedprox-mu,0.02,0.5110355021042258,False
+Edge-IIoTset,101,LwF,lambda-kd,0.1,0.27642768571136683,True
+Edge-IIoTset,101,LwF,lambda-kd,0.05,0.2749016819209603,False
+Edge-IIoTset,101,LwF,lambda-kd,0.2,0.2759189871314004,False
+Edge-IIoTset,101,FedACM Simple,fedprox-mu,0.01,0.532282073424896,True
+Edge-IIoTset,101,FedACM Simple,fedprox-mu,0.005,0.5264970902246345,False
+Edge-IIoTset,101,FedACM Simple,fedprox-mu,0.02,0.5104916904615168,False
+Edge-IIoTset,202,EWC,ewc-lambda,0.05,0.20817471960804343,False
+Edge-IIoTset,202,EWC,ewc-lambda,0.025,0.21277855685182376,True
+Edge-IIoTset,202,EWC,ewc-lambda,0.1,0.19812379683556447,False
+Edge-IIoTset,202,FedAvg,learning-rate,0.001,0.20922140234550113,True
+Edge-IIoTset,202,FedAvg,learning-rate,0.0005,0.18554348220612898,False
+Edge-IIoTset,202,FedAvg,learning-rate,0.002,0.12773172262401777,False
+Edge-IIoTset,202,FedProK (adapted),fedprok-translation-weight,1.0,0.1958072944936358,True
+Edge-IIoTset,202,FedProK (adapted),fedprok-translation-weight,0.5,0.13284440880769424,False
+Edge-IIoTset,202,FedProK (adapted),fedprok-translation-weight,2.0,0.1523199829180145,False
+Edge-IIoTset,202,FedProto,lambda-proto,0.25,0.15803993872258354,False
+Edge-IIoTset,202,FedProto,lambda-proto,0.125,0.15958456640798416,True
+Edge-IIoTset,202,FedProto,lambda-proto,0.5,0.15293021632763804,False
+Edge-IIoTset,202,FedProx,fedprox-mu,0.01,0.2667651167217696,True
+Edge-IIoTset,202,FedProx,fedprox-mu,0.005,0.2666588239650377,False
+Edge-IIoTset,202,FedProx,fedprox-mu,0.02,0.2625004383342329,False
+Edge-IIoTset,202,FedACM,fedprox-mu,0.01,0.5493674912728037,False
+Edge-IIoTset,202,FedACM,fedprox-mu,0.005,0.6110958834509771,True
+Edge-IIoTset,202,FedACM,fedprox-mu,0.02,0.5752359216460298,False
+Edge-IIoTset,202,LwF,lambda-kd,0.1,0.16088311070160213,False
+Edge-IIoTset,202,LwF,lambda-kd,0.05,0.14179050049738526,False
+Edge-IIoTset,202,LwF,lambda-kd,0.2,0.2062766869319965,True
+Edge-IIoTset,202,FedACM Simple,fedprox-mu,0.01,0.5751894571278257,False
+Edge-IIoTset,202,FedACM Simple,fedprox-mu,0.005,0.608863118611437,True
+Edge-IIoTset,202,FedACM Simple,fedprox-mu,0.02,0.5776775258819234,False
+Edge-IIoTset,303,EWC,ewc-lambda,0.05,0.2869607980683556,True
+Edge-IIoTset,303,EWC,ewc-lambda,0.025,0.2860500701332015,False
+Edge-IIoTset,303,EWC,ewc-lambda,0.1,0.2830641515599451,False
+Edge-IIoTset,303,FedAvg,learning-rate,0.001,0.3029698660278291,False
+Edge-IIoTset,303,FedAvg,learning-rate,0.0005,0.30508813548656355,True
+Edge-IIoTset,303,FedAvg,learning-rate,0.002,0.2919670655885375,False
+Edge-IIoTset,303,FedProK (adapted),fedprok-translation-weight,1.0,0.35387339801438406,True
+Edge-IIoTset,303,FedProK (adapted),fedprok-translation-weight,0.5,0.34496527800379806,False
+Edge-IIoTset,303,FedProK (adapted),fedprok-translation-weight,2.0,0.31953964755836284,False
+Edge-IIoTset,303,FedProto,lambda-proto,0.25,0.26901004019782376,False
+Edge-IIoTset,303,FedProto,lambda-proto,0.125,0.286969345790651,True
+Edge-IIoTset,303,FedProto,lambda-proto,0.5,0.21396740978213005,False
+Edge-IIoTset,303,FedProx,fedprox-mu,0.01,0.349159309530129,False
+Edge-IIoTset,303,FedProx,fedprox-mu,0.005,0.3576792633162263,True
+Edge-IIoTset,303,FedProx,fedprox-mu,0.02,0.3369674845424432,False
+Edge-IIoTset,303,FedACM,fedprox-mu,0.01,0.5412457735486261,False
+Edge-IIoTset,303,FedACM,fedprox-mu,0.005,0.5700293060722014,True
+Edge-IIoTset,303,FedACM,fedprox-mu,0.02,0.4822900042867756,False
+Edge-IIoTset,303,LwF,lambda-kd,0.1,0.2537261970040515,False
+Edge-IIoTset,303,LwF,lambda-kd,0.05,0.29639187419689217,False
+Edge-IIoTset,303,LwF,lambda-kd,0.2,0.3285560809539819,True
+Edge-IIoTset,303,FedACM Simple,fedprox-mu,0.01,0.5448737327298311,False
+Edge-IIoTset,303,FedACM Simple,fedprox-mu,0.005,0.570310147739397,True
+Edge-IIoTset,303,FedACM Simple,fedprox-mu,0.02,0.48240554640382227,False
+Edge-IIoTset,404,EWC,ewc-lambda,0.05,0.3492980707251709,True
+Edge-IIoTset,404,EWC,ewc-lambda,0.025,0.3439495220813586,False
+Edge-IIoTset,404,EWC,ewc-lambda,0.1,0.33446865707802576,False
+Edge-IIoTset,404,FedAvg,learning-rate,0.001,0.3636910907100453,True
+Edge-IIoTset,404,FedAvg,learning-rate,0.0005,0.26342497410851473,False
+Edge-IIoTset,404,FedAvg,learning-rate,0.002,0.2917632229565247,False
+Edge-IIoTset,404,FedProK (adapted),fedprok-translation-weight,1.0,0.39167737108787287,False
+Edge-IIoTset,404,FedProK (adapted),fedprok-translation-weight,0.5,0.41662066153283667,True
+Edge-IIoTset,404,FedProK (adapted),fedprok-translation-weight,2.0,0.4153604040937096,False
+Edge-IIoTset,404,FedProto,lambda-proto,0.25,0.22539842334968055,False
+Edge-IIoTset,404,FedProto,lambda-proto,0.125,0.3098115942303958,True
+Edge-IIoTset,404,FedProto,lambda-proto,0.5,0.2635693633221092,False
+Edge-IIoTset,404,FedProx,fedprox-mu,0.01,0.3693430790523404,False
+Edge-IIoTset,404,FedProx,fedprox-mu,0.005,0.38285333578566705,True
+Edge-IIoTset,404,FedProx,fedprox-mu,0.02,0.33248790889692786,False
+Edge-IIoTset,404,FedACM,fedprox-mu,0.01,0.5270084711652744,False
+Edge-IIoTset,404,FedACM,fedprox-mu,0.005,0.565374961990804,True
+Edge-IIoTset,404,FedACM,fedprox-mu,0.02,0.5284005302935946,False
+Edge-IIoTset,404,LwF,lambda-kd,0.1,0.3601385051242654,False
+Edge-IIoTset,404,LwF,lambda-kd,0.05,0.27692535648243644,False
+Edge-IIoTset,404,LwF,lambda-kd,0.2,0.36153248717029624,True
+Edge-IIoTset,404,FedACM Simple,fedprox-mu,0.01,0.5245523426198675,False
+Edge-IIoTset,404,FedACM Simple,fedprox-mu,0.005,0.525241070887685,True
+Edge-IIoTset,404,FedACM Simple,fedprox-mu,0.02,0.5249634796178636,False
+Edge-IIoTset,505,EWC,ewc-lambda,0.05,0.2854558061802643,False
+Edge-IIoTset,505,EWC,ewc-lambda,0.025,0.2820108654780944,False
+Edge-IIoTset,505,EWC,ewc-lambda,0.1,0.37647028219162,True
+Edge-IIoTset,505,FedAvg,learning-rate,0.001,0.19225875740351003,False
+Edge-IIoTset,505,FedAvg,learning-rate,0.0005,0.23529706668148967,False
+Edge-IIoTset,505,FedAvg,learning-rate,0.002,0.2605685343643958,True
+Edge-IIoTset,505,FedProK (adapted),fedprok-translation-weight,1.0,0.2952699913025935,False
+Edge-IIoTset,505,FedProK (adapted),fedprok-translation-weight,0.5,0.3083154884015934,True
+Edge-IIoTset,505,FedProK (adapted),fedprok-translation-weight,2.0,0.27584882553826157,False
+Edge-IIoTset,505,FedProto,lambda-proto,0.25,0.26058513898478575,True
+Edge-IIoTset,505,FedProto,lambda-proto,0.125,0.2083669366023203,False
+Edge-IIoTset,505,FedProto,lambda-proto,0.5,0.1762631650977587,False
+Edge-IIoTset,505,FedProx,fedprox-mu,0.01,0.21460787918430727,False
+Edge-IIoTset,505,FedProx,fedprox-mu,0.005,0.27197174048321665,True
+Edge-IIoTset,505,FedProx,fedprox-mu,0.02,0.21827538749451383,False
+Edge-IIoTset,505,FedACM,fedprox-mu,0.01,0.5353044926118357,True
+Edge-IIoTset,505,FedACM,fedprox-mu,0.005,0.5241687876169613,False
+Edge-IIoTset,505,FedACM,fedprox-mu,0.02,0.47138746254498176,False
+Edge-IIoTset,505,LwF,lambda-kd,0.1,0.23038641198526605,False
+Edge-IIoTset,505,LwF,lambda-kd,0.05,0.30703998074737116,False
+Edge-IIoTset,505,LwF,lambda-kd,0.2,0.32532771195192567,True
+Edge-IIoTset,505,FedACM Simple,fedprox-mu,0.01,0.5312416218389582,True
+Edge-IIoTset,505,FedACM Simple,fedprox-mu,0.005,0.5219632158404058,False
+Edge-IIoTset,505,FedACM Simple,fedprox-mu,0.02,0.47239054623890026,False
+Edge-IIoTset,606,EWC,ewc-lambda,0.05,0.3114659810764226,True
+Edge-IIoTset,606,EWC,ewc-lambda,0.025,0.27247834019344913,False
+Edge-IIoTset,606,EWC,ewc-lambda,0.1,0.3021716668537834,False
+Edge-IIoTset,606,FedAvg,learning-rate,0.001,0.27068602370765465,False
+Edge-IIoTset,606,FedAvg,learning-rate,0.0005,0.26469570902985967,False
+Edge-IIoTset,606,FedAvg,learning-rate,0.002,0.28758566168718913,True
+Edge-IIoTset,606,FedProK (adapted),fedprok-translation-weight,1.0,0.3574635553267617,False
+Edge-IIoTset,606,FedProK (adapted),fedprok-translation-weight,0.5,0.27532450959401245,False
+Edge-IIoTset,606,FedProK (adapted),fedprok-translation-weight,2.0,0.39497664008912525,True
+Edge-IIoTset,606,FedProto,lambda-proto,0.25,0.08755716466917271,False
+Edge-IIoTset,606,FedProto,lambda-proto,0.125,0.1944687770681515,True
+Edge-IIoTset,606,FedProto,lambda-proto,0.5,0.13897789418384615,False
+Edge-IIoTset,606,FedProx,fedprox-mu,0.01,0.1576802531878936,False
+Edge-IIoTset,606,FedProx,fedprox-mu,0.005,0.21198275673309835,True
+Edge-IIoTset,606,FedProx,fedprox-mu,0.02,0.15887663219447895,False
+Edge-IIoTset,606,FedACM,fedprox-mu,0.01,0.459742758342722,False
+Edge-IIoTset,606,FedACM,fedprox-mu,0.005,0.4373051328830248,False
+Edge-IIoTset,606,FedACM,fedprox-mu,0.02,0.4639810022842416,True
+Edge-IIoTset,606,LwF,lambda-kd,0.1,0.23716071150147405,False
+Edge-IIoTset,606,LwF,lambda-kd,0.05,0.2807314180216823,True
+Edge-IIoTset,606,LwF,lambda-kd,0.2,0.269618789600861,False
+Edge-IIoTset,606,FedACM Simple,fedprox-mu,0.01,0.4572309963805589,False
+Edge-IIoTset,606,FedACM Simple,fedprox-mu,0.005,0.4345965547515756,False
+Edge-IIoTset,606,FedACM Simple,fedprox-mu,0.02,0.4601625238149067,True
+Edge-IIoTset,707,EWC,ewc-lambda,0.05,0.309770340271239,False
+Edge-IIoTset,707,EWC,ewc-lambda,0.025,0.2200956854520661,False
+Edge-IIoTset,707,EWC,ewc-lambda,0.1,0.35195284572256175,True
+Edge-IIoTset,707,FedAvg,learning-rate,0.001,0.30437209176377894,True
+Edge-IIoTset,707,FedAvg,learning-rate,0.0005,0.30327257741279795,False
+Edge-IIoTset,707,FedAvg,learning-rate,0.002,0.17103759177432803,False
+Edge-IIoTset,707,FedProK (adapted),fedprok-translation-weight,1.0,0.3030227225994464,False
+Edge-IIoTset,707,FedProK (adapted),fedprok-translation-weight,0.5,0.3706301393172486,True
+Edge-IIoTset,707,FedProK (adapted),fedprok-translation-weight,2.0,0.3480520384030354,False
+Edge-IIoTset,707,FedProto,lambda-proto,0.25,0.31311989257966827,True
+Edge-IIoTset,707,FedProto,lambda-proto,0.125,0.20990674039781212,False
+Edge-IIoTset,707,FedProto,lambda-proto,0.5,0.3036966382640489,False
+Edge-IIoTset,707,FedProx,fedprox-mu,0.01,0.18594208258577938,False
+Edge-IIoTset,707,FedProx,fedprox-mu,0.005,0.21564082633148904,True
+Edge-IIoTset,707,FedProx,fedprox-mu,0.02,0.17126402773006583,False
+Edge-IIoTset,707,FedACM,fedprox-mu,0.01,0.46345247367725917,False
+Edge-IIoTset,707,FedACM,fedprox-mu,0.005,0.49021756583197174,True
+Edge-IIoTset,707,FedACM,fedprox-mu,0.02,0.43754608745941576,False
+Edge-IIoTset,707,LwF,lambda-kd,0.1,0.4357794133056837,True
+Edge-IIoTset,707,LwF,lambda-kd,0.05,0.31024530733227057,False
+Edge-IIoTset,707,LwF,lambda-kd,0.2,0.23821260343963852,False
+Edge-IIoTset,707,FedACM Simple,fedprox-mu,0.01,0.4657310352356908,False
+Edge-IIoTset,707,FedACM Simple,fedprox-mu,0.005,0.49129336717329003,True
+Edge-IIoTset,707,FedACM Simple,fedprox-mu,0.02,0.4376226102463644,False
+Edge-IIoTset,808,EWC,ewc-lambda,0.05,0.36382703792517773,True
+Edge-IIoTset,808,EWC,ewc-lambda,0.025,0.35188747300736384,False
+Edge-IIoTset,808,EWC,ewc-lambda,0.1,0.2989152132126714,False
+Edge-IIoTset,808,FedAvg,learning-rate,0.001,0.2952039605441873,False
+Edge-IIoTset,808,FedAvg,learning-rate,0.0005,0.29492921110377884,False
+Edge-IIoTset,808,FedAvg,learning-rate,0.002,0.35626940152962433,True
+Edge-IIoTset,808,FedProK (adapted),fedprok-translation-weight,1.0,0.3733760953359837,True
+Edge-IIoTset,808,FedProK (adapted),fedprok-translation-weight,0.5,0.3325040341645115,False
+Edge-IIoTset,808,FedProK (adapted),fedprok-translation-weight,2.0,0.3683819248289909,False
+Edge-IIoTset,808,FedProto,lambda-proto,0.25,0.306724037354471,False
+Edge-IIoTset,808,FedProto,lambda-proto,0.125,0.3684336426870584,True
+Edge-IIoTset,808,FedProto,lambda-proto,0.5,0.3583102820873784,False
+Edge-IIoTset,808,FedProx,fedprox-mu,0.01,0.28545178305764674,False
+Edge-IIoTset,808,FedProx,fedprox-mu,0.005,0.292515060377992,True
+Edge-IIoTset,808,FedProx,fedprox-mu,0.02,0.2782069067766206,False
+Edge-IIoTset,808,FedACM,fedprox-mu,0.01,0.48633811962329865,False
+Edge-IIoTset,808,FedACM,fedprox-mu,0.005,0.5193553850397248,True
+Edge-IIoTset,808,FedACM,fedprox-mu,0.02,0.49341636980664993,False
+Edge-IIoTset,808,LwF,lambda-kd,0.1,0.3123177723208984,False
+Edge-IIoTset,808,LwF,lambda-kd,0.05,0.4045840276726761,False
+Edge-IIoTset,808,LwF,lambda-kd,0.2,0.45313835253303736,True
+Edge-IIoTset,808,FedACM Simple,fedprox-mu,0.01,0.48632005417570157,False
+Edge-IIoTset,808,FedACM Simple,fedprox-mu,0.005,0.5175414008195168,True
+Edge-IIoTset,808,FedACM Simple,fedprox-mu,0.02,0.48941699851805154,False
+Edge-IIoTset,909,EWC,ewc-lambda,0.05,0.3034665329570386,True
+Edge-IIoTset,909,EWC,ewc-lambda,0.025,0.2982719106134324,False
+Edge-IIoTset,909,EWC,ewc-lambda,0.1,0.29877935340534306,False
+Edge-IIoTset,909,FedAvg,learning-rate,0.001,0.3035745121249343,False
+Edge-IIoTset,909,FedAvg,learning-rate,0.0005,0.3019746010099905,False
+Edge-IIoTset,909,FedAvg,learning-rate,0.002,0.3051160022654722,True
+Edge-IIoTset,909,FedProK (adapted),fedprok-translation-weight,1.0,0.30581474199976283,True
+Edge-IIoTset,909,FedProK (adapted),fedprok-translation-weight,0.5,0.29859717157770904,False
+Edge-IIoTset,909,FedProK (adapted),fedprok-translation-weight,2.0,0.3036670863558477,False
+Edge-IIoTset,909,FedProto,lambda-proto,0.25,0.3453637586776174,False
+Edge-IIoTset,909,FedProto,lambda-proto,0.125,0.36041615852773784,True
+Edge-IIoTset,909,FedProto,lambda-proto,0.5,0.32606731502548053,False
+Edge-IIoTset,909,FedProx,fedprox-mu,0.01,0.23414729959155905,False
+Edge-IIoTset,909,FedProx,fedprox-mu,0.005,0.2649358355825864,True
+Edge-IIoTset,909,FedProx,fedprox-mu,0.02,0.23977389559688697,False
+Edge-IIoTset,909,FedACM,fedprox-mu,0.01,0.5237547296029469,False
+Edge-IIoTset,909,FedACM,fedprox-mu,0.005,0.5323669090405053,True
+Edge-IIoTset,909,FedACM,fedprox-mu,0.02,0.44352827910593146,False
+Edge-IIoTset,909,LwF,lambda-kd,0.1,0.3270297202224274,True
+Edge-IIoTset,909,LwF,lambda-kd,0.05,0.30516641265865657,False
+Edge-IIoTset,909,LwF,lambda-kd,0.2,0.32537605246203954,False
+Edge-IIoTset,909,FedACM Simple,fedprox-mu,0.01,0.5233377651280945,False
+Edge-IIoTset,909,FedACM Simple,fedprox-mu,0.005,0.5343929158554206,True
+Edge-IIoTset,909,FedACM Simple,fedprox-mu,0.02,0.44361885365219106,False
+Edge-IIoTset,1001,EWC,ewc-lambda,0.05,0.294929735127778,False
+Edge-IIoTset,1001,EWC,ewc-lambda,0.025,0.33869540991494423,False
+Edge-IIoTset,1001,EWC,ewc-lambda,0.1,0.3964786351008576,True
+Edge-IIoTset,1001,FedAvg,learning-rate,0.001,0.31465306575472035,True
+Edge-IIoTset,1001,FedAvg,learning-rate,0.0005,0.2829835642515028,False
+Edge-IIoTset,1001,FedAvg,learning-rate,0.002,0.26968499202746604,False
+Edge-IIoTset,1001,FedProK (adapted),fedprok-translation-weight,1.0,0.38357840729650955,False
+Edge-IIoTset,1001,FedProK (adapted),fedprok-translation-weight,0.5,0.3588421315740493,False
+Edge-IIoTset,1001,FedProK (adapted),fedprok-translation-weight,2.0,0.4108896319326311,True
+Edge-IIoTset,1001,FedProto,lambda-proto,0.25,0.3092876644270506,True
+Edge-IIoTset,1001,FedProto,lambda-proto,0.125,0.3046552062296456,False
+Edge-IIoTset,1001,FedProto,lambda-proto,0.5,0.28201552692738335,False
+Edge-IIoTset,1001,FedProx,fedprox-mu,0.01,0.32634836407278994,False
+Edge-IIoTset,1001,FedProx,fedprox-mu,0.005,0.327293336252716,True
+Edge-IIoTset,1001,FedProx,fedprox-mu,0.02,0.30175437330054067,False
+Edge-IIoTset,1001,FedACM,fedprox-mu,0.01,0.5269403831940782,False
+Edge-IIoTset,1001,FedACM,fedprox-mu,0.005,0.5330948941246044,True
+Edge-IIoTset,1001,FedACM,fedprox-mu,0.02,0.5129239411236944,False
+Edge-IIoTset,1001,LwF,lambda-kd,0.1,0.24131849128867458,False
+Edge-IIoTset,1001,LwF,lambda-kd,0.05,0.24262245395580392,False
+Edge-IIoTset,1001,LwF,lambda-kd,0.2,0.29850077473225356,True
+Edge-IIoTset,1001,FedACM Simple,fedprox-mu,0.01,0.5207369642393375,False
+Edge-IIoTset,1001,FedACM Simple,fedprox-mu,0.005,0.528234945271244,True
+Edge-IIoTset,1001,FedACM Simple,fedprox-mu,0.02,0.4980124353278955,False
+Edge-IIoTset,1337,EWC,ewc-lambda,0.05,0.12596170043367616,False
+Edge-IIoTset,1337,EWC,ewc-lambda,0.025,0.1124981308519985,False
+Edge-IIoTset,1337,EWC,ewc-lambda,0.1,0.14022557708598546,True
+Edge-IIoTset,1337,FedAvg,learning-rate,0.001,0.10147752728344193,False
+Edge-IIoTset,1337,FedAvg,learning-rate,0.0005,0.0989782973193844,False
+Edge-IIoTset,1337,FedAvg,learning-rate,0.002,0.1521443252444021,True
+Edge-IIoTset,1337,FedProK (adapted),fedprok-translation-weight,1.0,0.19385199275564757,False
+Edge-IIoTset,1337,FedProK (adapted),fedprok-translation-weight,0.5,0.22923825909851128,False
+Edge-IIoTset,1337,FedProK (adapted),fedprok-translation-weight,2.0,0.23248987195617588,True
+Edge-IIoTset,1337,FedProto,lambda-proto,0.25,0.14391435978184902,True
+Edge-IIoTset,1337,FedProto,lambda-proto,0.125,0.12282394698315459,False
+Edge-IIoTset,1337,FedProto,lambda-proto,0.5,0.12898530175437622,False
+Edge-IIoTset,1337,FedProx,fedprox-mu,0.01,0.19193925886657856,False
+Edge-IIoTset,1337,FedProx,fedprox-mu,0.005,0.22261572451864928,True
+Edge-IIoTset,1337,FedProx,fedprox-mu,0.02,0.18346052629847093,False
+Edge-IIoTset,1337,FedACM,fedprox-mu,0.01,0.5616642710809518,True
+Edge-IIoTset,1337,FedACM,fedprox-mu,0.005,0.5318251761372436,False
+Edge-IIoTset,1337,FedACM,fedprox-mu,0.02,0.5143665594144734,False
+Edge-IIoTset,1337,LwF,lambda-kd,0.1,0.0997804228031917,True
+Edge-IIoTset,1337,LwF,lambda-kd,0.05,0.09924235613100771,False
+Edge-IIoTset,1337,LwF,lambda-kd,0.2,0.09864621990561931,False
+Edge-IIoTset,1337,FedACM Simple,fedprox-mu,0.01,0.5605135649269314,True
+Edge-IIoTset,1337,FedACM Simple,fedprox-mu,0.005,0.5262382807106447,False
+Edge-IIoTset,1337,FedACM Simple,fedprox-mu,0.02,0.5121585010074363,False
+Edge-IIoTset,2025,EWC,ewc-lambda,0.05,0.1989267376631013,False
+Edge-IIoTset,2025,EWC,ewc-lambda,0.025,0.16174634682011294,False
+Edge-IIoTset,2025,EWC,ewc-lambda,0.1,0.20906997832328414,True
+Edge-IIoTset,2025,FedAvg,learning-rate,0.001,0.14747175252031047,False
+Edge-IIoTset,2025,FedAvg,learning-rate,0.0005,0.1537226167275663,True
+Edge-IIoTset,2025,FedAvg,learning-rate,0.002,0.14068628609747627,False
+Edge-IIoTset,2025,FedProK (adapted),fedprok-translation-weight,1.0,0.1449324774276844,False
+Edge-IIoTset,2025,FedProK (adapted),fedprok-translation-weight,0.5,0.25280667888144226,True
+Edge-IIoTset,2025,FedProK (adapted),fedprok-translation-weight,2.0,0.14479609972816693,False
+Edge-IIoTset,2025,FedProto,lambda-proto,0.25,0.177999059018559,False
+Edge-IIoTset,2025,FedProto,lambda-proto,0.125,0.22608186495002164,True
+Edge-IIoTset,2025,FedProto,lambda-proto,0.5,0.16530686249529403,False
+Edge-IIoTset,2025,FedProx,fedprox-mu,0.01,0.25839259397467745,False
+Edge-IIoTset,2025,FedProx,fedprox-mu,0.005,0.2734653741301045,True
+Edge-IIoTset,2025,FedProx,fedprox-mu,0.02,0.17313536483638062,False
+Edge-IIoTset,2025,FedACM,fedprox-mu,0.01,0.5409389742924129,False
+Edge-IIoTset,2025,FedACM,fedprox-mu,0.005,0.5630425936940919,True
+Edge-IIoTset,2025,FedACM,fedprox-mu,0.02,0.5079642806247935,False
+Edge-IIoTset,2025,LwF,lambda-kd,0.1,0.21869833702723743,True
+Edge-IIoTset,2025,LwF,lambda-kd,0.05,0.19814153704054732,False
+Edge-IIoTset,2025,LwF,lambda-kd,0.2,0.19512693234061296,False
+Edge-IIoTset,2025,FedACM Simple,fedprox-mu,0.01,0.5410789541464196,False
+Edge-IIoTset,2025,FedACM Simple,fedprox-mu,0.005,0.5644822326065936,True
+Edge-IIoTset,2025,FedACM Simple,fedprox-mu,0.02,0.5070361461504005,False
+Edge-IIoTset,2718,EWC,ewc-lambda,0.05,0.3556479147572564,False
+Edge-IIoTset,2718,EWC,ewc-lambda,0.025,0.3743282546605176,False
+Edge-IIoTset,2718,EWC,ewc-lambda,0.1,0.3869537722741494,True
+Edge-IIoTset,2718,FedAvg,learning-rate,0.001,0.30929091493204564,False
+Edge-IIoTset,2718,FedAvg,learning-rate,0.0005,0.3011300785770629,False
+Edge-IIoTset,2718,FedAvg,learning-rate,0.002,0.41320972240446247,True
+Edge-IIoTset,2718,FedProK (adapted),fedprok-translation-weight,1.0,0.4188439202147049,True
+Edge-IIoTset,2718,FedProK (adapted),fedprok-translation-weight,0.5,0.41449589013916815,False
+Edge-IIoTset,2718,FedProK (adapted),fedprok-translation-weight,2.0,0.39160303924838674,False
+Edge-IIoTset,2718,FedProto,lambda-proto,0.25,0.23548605027776673,False
+Edge-IIoTset,2718,FedProto,lambda-proto,0.125,0.30498066308448757,True
+Edge-IIoTset,2718,FedProto,lambda-proto,0.5,0.2249113848459163,False
+Edge-IIoTset,2718,FedProx,fedprox-mu,0.01,0.3624357355621705,True
+Edge-IIoTset,2718,FedProx,fedprox-mu,0.005,0.22732418602274435,False
+Edge-IIoTset,2718,FedProx,fedprox-mu,0.02,0.35445992813840627,False
+Edge-IIoTset,2718,FedACM,fedprox-mu,0.01,0.5912647418560691,True
+Edge-IIoTset,2718,FedACM,fedprox-mu,0.005,0.5591274961773792,False
+Edge-IIoTset,2718,FedACM,fedprox-mu,0.02,0.5293178844108083,False
+Edge-IIoTset,2718,LwF,lambda-kd,0.1,0.3225680213185959,True
+Edge-IIoTset,2718,LwF,lambda-kd,0.05,0.28124969539027467,False
+Edge-IIoTset,2718,LwF,lambda-kd,0.2,0.29940030729790856,False
+Edge-IIoTset,2718,FedACM Simple,fedprox-mu,0.01,0.5962807912384666,True
+Edge-IIoTset,2718,FedACM Simple,fedprox-mu,0.005,0.5819538746263656,False
+Edge-IIoTset,2718,FedACM Simple,fedprox-mu,0.02,0.5276409870916895,False
+RT-IoT2022,7,EWC,ewc-lambda,0.05,0.20746377682956532,True
+RT-IoT2022,7,EWC,ewc-lambda,0.025,0.20739593352403018,False
+RT-IoT2022,7,EWC,ewc-lambda,0.1,0.2010319078807635,False
+RT-IoT2022,7,FedAvg,learning-rate,0.001,0.20845832045966173,False
+RT-IoT2022,7,FedAvg,learning-rate,0.0005,0.26519954099942317,False
+RT-IoT2022,7,FedAvg,learning-rate,0.002,0.3037557441289533,True
+RT-IoT2022,7,FedProK (adapted),fedprok-translation-weight,1.0,0.38599317813922696,False
+RT-IoT2022,7,FedProK (adapted),fedprok-translation-weight,0.5,0.3937175511694803,True
+RT-IoT2022,7,FedProK (adapted),fedprok-translation-weight,2.0,0.38970543112215844,False
+RT-IoT2022,7,FedProto,lambda-proto,0.25,0.5805048157876781,False
+RT-IoT2022,7,FedProto,lambda-proto,0.125,0.595204316005085,True
+RT-IoT2022,7,FedProto,lambda-proto,0.5,0.5469562338429154,False
+RT-IoT2022,7,FedProx,fedprox-mu,0.01,0.19635789251728622,False
+RT-IoT2022,7,FedProx,fedprox-mu,0.005,0.22448376489002542,True
+RT-IoT2022,7,FedProx,fedprox-mu,0.02,0.18937459300625825,False
+RT-IoT2022,7,FedACM,fedprox-mu,0.0025,0.5672016859209325,False
+RT-IoT2022,7,FedACM,fedprox-mu,0.00125,0.6084028486134959,True
+RT-IoT2022,7,FedACM,fedprox-mu,0.005,0.4876570683940289,False
+RT-IoT2022,7,LwF,lambda-kd,0.1,0.4904301240991884,True
+RT-IoT2022,7,LwF,lambda-kd,0.05,0.47551864287411383,False
+RT-IoT2022,7,LwF,lambda-kd,0.2,0.4869409117312924,False
+RT-IoT2022,7,FedACM Simple,fedprox-mu,0.0025,0.6129483245084111,False
+RT-IoT2022,7,FedACM Simple,fedprox-mu,0.00125,0.624655165345784,True
+RT-IoT2022,7,FedACM Simple,fedprox-mu,0.005,0.5624473263714532,False
+RT-IoT2022,42,EWC,ewc-lambda,0.05,0.5334509406341217,False
+RT-IoT2022,42,EWC,ewc-lambda,0.025,0.5413242966906227,True
+RT-IoT2022,42,EWC,ewc-lambda,0.1,0.5266495763612128,False
+RT-IoT2022,42,FedAvg,learning-rate,0.001,0.5530094726362713,False
+RT-IoT2022,42,FedAvg,learning-rate,0.0005,0.49658587736056586,False
+RT-IoT2022,42,FedAvg,learning-rate,0.002,0.5732327217459793,True
+RT-IoT2022,42,FedProK (adapted),fedprok-translation-weight,1.0,0.5623276123066235,False
+RT-IoT2022,42,FedProK (adapted),fedprok-translation-weight,0.5,0.5562472512612501,False
+RT-IoT2022,42,FedProK (adapted),fedprok-translation-weight,2.0,0.6133606740743613,True
+RT-IoT2022,42,FedProto,lambda-proto,0.25,0.5282741451847552,True
+RT-IoT2022,42,FedProto,lambda-proto,0.125,0.5278115629909514,False
+RT-IoT2022,42,FedProto,lambda-proto,0.5,0.50311864081229,False
+RT-IoT2022,42,FedProx,fedprox-mu,0.01,0.3626975301342936,False
+RT-IoT2022,42,FedProx,fedprox-mu,0.005,0.4150497500266533,True
+RT-IoT2022,42,FedProx,fedprox-mu,0.02,0.36348140870837836,False
+RT-IoT2022,42,FedACM,fedprox-mu,0.0025,0.6209967770993794,False
+RT-IoT2022,42,FedACM,fedprox-mu,0.00125,0.6109485314093533,False
+RT-IoT2022,42,FedACM,fedprox-mu,0.005,0.6253556345794672,True
+RT-IoT2022,42,LwF,lambda-kd,0.1,0.48740215322189756,False
+RT-IoT2022,42,LwF,lambda-kd,0.05,0.5471225715428446,True
+RT-IoT2022,42,LwF,lambda-kd,0.2,0.43507555469285836,False
+RT-IoT2022,42,FedACM Simple,fedprox-mu,0.0025,0.6301321840124359,False
+RT-IoT2022,42,FedACM Simple,fedprox-mu,0.00125,0.6323200935424528,True
+RT-IoT2022,42,FedACM Simple,fedprox-mu,0.005,0.6069347975771041,False
+RT-IoT2022,101,EWC,ewc-lambda,0.05,0.4124732467113473,False
+RT-IoT2022,101,EWC,ewc-lambda,0.025,0.4138341265188466,True
+RT-IoT2022,101,EWC,ewc-lambda,0.1,0.40562349741039055,False
+RT-IoT2022,101,FedAvg,learning-rate,0.001,0.41687815311071263,False
+RT-IoT2022,101,FedAvg,learning-rate,0.0005,0.3548135602709203,False
+RT-IoT2022,101,FedAvg,learning-rate,0.002,0.4811198092198384,True
+RT-IoT2022,101,FedProK (adapted),fedprok-translation-weight,1.0,0.5110828705288117,False
+RT-IoT2022,101,FedProK (adapted),fedprok-translation-weight,0.5,0.5345326721268228,True
+RT-IoT2022,101,FedProK (adapted),fedprok-translation-weight,2.0,0.5137632181293387,False
+RT-IoT2022,101,FedProto,lambda-proto,0.25,0.45333561137665357,False
+RT-IoT2022,101,FedProto,lambda-proto,0.125,0.488963874428749,True
+RT-IoT2022,101,FedProto,lambda-proto,0.5,0.4560611745097145,False
+RT-IoT2022,101,FedProx,fedprox-mu,0.01,0.3548299826677516,False
+RT-IoT2022,101,FedProx,fedprox-mu,0.005,0.33805909308452003,False
+RT-IoT2022,101,FedProx,fedprox-mu,0.02,0.3908965196281476,True
+RT-IoT2022,101,FedACM,fedprox-mu,0.0025,0.7074348523700026,False
+RT-IoT2022,101,FedACM,fedprox-mu,0.00125,0.7016980600025003,False
+RT-IoT2022,101,FedACM,fedprox-mu,0.005,0.7091139042572433,True
+RT-IoT2022,101,LwF,lambda-kd,0.1,0.5248383727630292,False
+RT-IoT2022,101,LwF,lambda-kd,0.05,0.5236650402381119,False
+RT-IoT2022,101,LwF,lambda-kd,0.2,0.5264771197507035,True
+RT-IoT2022,101,FedACM Simple,fedprox-mu,0.0025,0.7104098266073979,False
+RT-IoT2022,101,FedACM Simple,fedprox-mu,0.00125,0.702118924530684,False
+RT-IoT2022,101,FedACM Simple,fedprox-mu,0.005,0.7150347399391551,True
+RT-IoT2022,202,EWC,ewc-lambda,0.05,0.2666164419296004,False
+RT-IoT2022,202,EWC,ewc-lambda,0.025,0.2677993193468297,True
+RT-IoT2022,202,EWC,ewc-lambda,0.1,0.2647609666315067,False
+RT-IoT2022,202,FedAvg,learning-rate,0.001,0.2689199547512825,True
+RT-IoT2022,202,FedAvg,learning-rate,0.0005,0.264152397239817,False
+RT-IoT2022,202,FedAvg,learning-rate,0.002,0.263750147903617,False
+RT-IoT2022,202,FedProK (adapted),fedprok-translation-weight,1.0,0.37693737712585557,False
+RT-IoT2022,202,FedProK (adapted),fedprok-translation-weight,0.5,0.47137605625690915,True
+RT-IoT2022,202,FedProK (adapted),fedprok-translation-weight,2.0,0.3888130750343582,False
+RT-IoT2022,202,FedProto,lambda-proto,0.25,0.3143142077279416,False
+RT-IoT2022,202,FedProto,lambda-proto,0.125,0.32826785349398546,False
+RT-IoT2022,202,FedProto,lambda-proto,0.5,0.3342005197123057,True
+RT-IoT2022,202,FedProx,fedprox-mu,0.01,0.2767463829755317,False
+RT-IoT2022,202,FedProx,fedprox-mu,0.005,0.26225685175231445,False
+RT-IoT2022,202,FedProx,fedprox-mu,0.02,0.28029506787909986,True
+RT-IoT2022,202,FedACM,fedprox-mu,0.0025,0.7486982920123322,True
+RT-IoT2022,202,FedACM,fedprox-mu,0.00125,0.7288356865087184,False
+RT-IoT2022,202,FedACM,fedprox-mu,0.005,0.7357502934259856,False
+RT-IoT2022,202,LwF,lambda-kd,0.1,0.2715987546768868,False
+RT-IoT2022,202,LwF,lambda-kd,0.05,0.27155922752080325,False
+RT-IoT2022,202,LwF,lambda-kd,0.2,0.27251821703220785,True
+RT-IoT2022,202,FedACM Simple,fedprox-mu,0.0025,0.7528308704345118,True
+RT-IoT2022,202,FedACM Simple,fedprox-mu,0.00125,0.703179609153486,False
+RT-IoT2022,202,FedACM Simple,fedprox-mu,0.005,0.7244204418156546,False
+RT-IoT2022,303,EWC,ewc-lambda,0.05,0.32827937219082176,False
+RT-IoT2022,303,EWC,ewc-lambda,0.025,0.31943053978888036,False
+RT-IoT2022,303,EWC,ewc-lambda,0.1,0.3515293557996868,True
+RT-IoT2022,303,FedAvg,learning-rate,0.001,0.23687003503158055,True
+RT-IoT2022,303,FedAvg,learning-rate,0.0005,0.22400120471879761,False
+RT-IoT2022,303,FedAvg,learning-rate,0.002,0.21277375713610983,False
+RT-IoT2022,303,FedProK (adapted),fedprok-translation-weight,1.0,0.3406130543908199,True
+RT-IoT2022,303,FedProK (adapted),fedprok-translation-weight,0.5,0.27503839091990373,False
+RT-IoT2022,303,FedProK (adapted),fedprok-translation-weight,2.0,0.2476028894933536,False
+RT-IoT2022,303,FedProto,lambda-proto,0.25,0.40499853968134475,False
+RT-IoT2022,303,FedProto,lambda-proto,0.125,0.44211195129434766,True
+RT-IoT2022,303,FedProto,lambda-proto,0.5,0.43834627629371764,False
+RT-IoT2022,303,FedProx,fedprox-mu,0.01,0.1612664097884128,False
+RT-IoT2022,303,FedProx,fedprox-mu,0.005,0.20719220098707483,True
+RT-IoT2022,303,FedProx,fedprox-mu,0.02,0.15382037432700327,False
+RT-IoT2022,303,FedACM,fedprox-mu,0.0025,0.6349320328222089,False
+RT-IoT2022,303,FedACM,fedprox-mu,0.00125,0.7060202473956284,True
+RT-IoT2022,303,FedACM,fedprox-mu,0.005,0.5744014783323009,False
+RT-IoT2022,303,LwF,lambda-kd,0.1,0.274883841287211,False
+RT-IoT2022,303,LwF,lambda-kd,0.05,0.24167799494713646,False
+RT-IoT2022,303,LwF,lambda-kd,0.2,0.33538643693918563,True
+RT-IoT2022,303,FedACM Simple,fedprox-mu,0.0025,0.6648265617197835,False
+RT-IoT2022,303,FedACM Simple,fedprox-mu,0.00125,0.6730793370540534,True
+RT-IoT2022,303,FedACM Simple,fedprox-mu,0.005,0.5953530517907549,False
+RT-IoT2022,404,EWC,ewc-lambda,0.05,0.3719957405082994,True
+RT-IoT2022,404,EWC,ewc-lambda,0.025,0.3251398197752884,False
+RT-IoT2022,404,EWC,ewc-lambda,0.1,0.29760580476501686,False
+RT-IoT2022,404,FedAvg,learning-rate,0.001,0.36482500156178266,False
+RT-IoT2022,404,FedAvg,learning-rate,0.0005,0.3754966847206334,True
+RT-IoT2022,404,FedAvg,learning-rate,0.002,0.370582088530623,False
+RT-IoT2022,404,FedProK (adapted),fedprok-translation-weight,1.0,0.3105769190725067,False
+RT-IoT2022,404,FedProK (adapted),fedprok-translation-weight,0.5,0.3118172784828533,False
+RT-IoT2022,404,FedProK (adapted),fedprok-translation-weight,2.0,0.39207676626671617,True
+RT-IoT2022,404,FedProto,lambda-proto,0.25,0.4699377933115599,False
+RT-IoT2022,404,FedProto,lambda-proto,0.125,0.519140570257992,True
+RT-IoT2022,404,FedProto,lambda-proto,0.5,0.47580694397454565,False
+RT-IoT2022,404,FedProx,fedprox-mu,0.01,0.36895560249705595,False
+RT-IoT2022,404,FedProx,fedprox-mu,0.005,0.3746560553696272,True
+RT-IoT2022,404,FedProx,fedprox-mu,0.02,0.28272382328762563,False
+RT-IoT2022,404,FedACM,fedprox-mu,0.0025,0.6876737169475021,False
+RT-IoT2022,404,FedACM,fedprox-mu,0.00125,0.7109708411128698,True
+RT-IoT2022,404,FedACM,fedprox-mu,0.005,0.68313780386316,False
+RT-IoT2022,404,LwF,lambda-kd,0.1,0.33145505066648484,False
+RT-IoT2022,404,LwF,lambda-kd,0.05,0.3757979069172522,True
+RT-IoT2022,404,LwF,lambda-kd,0.2,0.3392559362629139,False
+RT-IoT2022,404,FedACM Simple,fedprox-mu,0.0025,0.698773315335036,False
+RT-IoT2022,404,FedACM Simple,fedprox-mu,0.00125,0.7039197452553804,True
+RT-IoT2022,404,FedACM Simple,fedprox-mu,0.005,0.6712680689060937,False
+RT-IoT2022,505,EWC,ewc-lambda,0.05,0.519778251437316,False
+RT-IoT2022,505,EWC,ewc-lambda,0.025,0.4935817922464653,False
+RT-IoT2022,505,EWC,ewc-lambda,0.1,0.5427916709692278,True
+RT-IoT2022,505,FedAvg,learning-rate,0.001,0.4722169215421395,False
+RT-IoT2022,505,FedAvg,learning-rate,0.0005,0.5258170729775637,True
+RT-IoT2022,505,FedAvg,learning-rate,0.002,0.43983868795981557,False
+RT-IoT2022,505,FedProK (adapted),fedprok-translation-weight,1.0,0.5738325717893958,False
+RT-IoT2022,505,FedProK (adapted),fedprok-translation-weight,0.5,0.5242963795905834,False
+RT-IoT2022,505,FedProK (adapted),fedprok-translation-weight,2.0,0.6221532530607764,True
+RT-IoT2022,505,FedProto,lambda-proto,0.25,0.5174110843786568,False
+RT-IoT2022,505,FedProto,lambda-proto,0.125,0.5263081218454081,True
+RT-IoT2022,505,FedProto,lambda-proto,0.5,0.49369882539349313,False
+RT-IoT2022,505,FedProx,fedprox-mu,0.01,0.3228658871633349,False
+RT-IoT2022,505,FedProx,fedprox-mu,0.005,0.4836530390732317,True
+RT-IoT2022,505,FedProx,fedprox-mu,0.02,0.22706175144311525,False
+RT-IoT2022,505,FedACM,fedprox-mu,0.0025,0.7049244779022096,True
+RT-IoT2022,505,FedACM,fedprox-mu,0.00125,0.7007046498027414,False
+RT-IoT2022,505,FedACM,fedprox-mu,0.005,0.6862076876277837,False
+RT-IoT2022,505,LwF,lambda-kd,0.1,0.47254843824626924,False
+RT-IoT2022,505,LwF,lambda-kd,0.05,0.40824206981562616,False
+RT-IoT2022,505,LwF,lambda-kd,0.2,0.6542543300484666,True
+RT-IoT2022,505,FedACM Simple,fedprox-mu,0.0025,0.7313610136907828,False
+RT-IoT2022,505,FedACM Simple,fedprox-mu,0.00125,0.73535189092367,True
+RT-IoT2022,505,FedACM Simple,fedprox-mu,0.005,0.7136371837993455,False
+RT-IoT2022,606,EWC,ewc-lambda,0.05,0.342314662878126,False
+RT-IoT2022,606,EWC,ewc-lambda,0.025,0.3456494411089454,True
+RT-IoT2022,606,EWC,ewc-lambda,0.1,0.3405253857178893,False
+RT-IoT2022,606,FedAvg,learning-rate,0.001,0.2745350419883433,False
+RT-IoT2022,606,FedAvg,learning-rate,0.0005,0.2531041397887406,False
+RT-IoT2022,606,FedAvg,learning-rate,0.002,0.4969444916084758,True
+RT-IoT2022,606,FedProK (adapted),fedprok-translation-weight,1.0,0.39983707928814205,False
+RT-IoT2022,606,FedProK (adapted),fedprok-translation-weight,0.5,0.41845525492740526,False
+RT-IoT2022,606,FedProK (adapted),fedprok-translation-weight,2.0,0.45476388467928075,True
+RT-IoT2022,606,FedProto,lambda-proto,0.25,0.36988530918231377,False
+RT-IoT2022,606,FedProto,lambda-proto,0.125,0.4062789642527432,True
+RT-IoT2022,606,FedProto,lambda-proto,0.5,0.39578341761946295,False
+RT-IoT2022,606,FedProx,fedprox-mu,0.01,0.3797571994141257,False
+RT-IoT2022,606,FedProx,fedprox-mu,0.005,0.37945355418407706,False
+RT-IoT2022,606,FedProx,fedprox-mu,0.02,0.38309051854538834,True
+RT-IoT2022,606,FedACM,fedprox-mu,0.0025,0.6658700709990745,False
+RT-IoT2022,606,FedACM,fedprox-mu,0.00125,0.7506635499205884,True
+RT-IoT2022,606,FedACM,fedprox-mu,0.005,0.658853048917093,False
+RT-IoT2022,606,LwF,lambda-kd,0.1,0.5505820417507649,False
+RT-IoT2022,606,LwF,lambda-kd,0.05,0.5426749134048822,False
+RT-IoT2022,606,LwF,lambda-kd,0.2,0.5565564272996733,True
+RT-IoT2022,606,FedACM Simple,fedprox-mu,0.0025,0.7057981710267393,False
+RT-IoT2022,606,FedACM Simple,fedprox-mu,0.00125,0.7418105424608857,True
+RT-IoT2022,606,FedACM Simple,fedprox-mu,0.005,0.6501009302935549,False
+RT-IoT2022,707,EWC,ewc-lambda,0.05,0.46063411355924705,False
+RT-IoT2022,707,EWC,ewc-lambda,0.025,0.4455327503600544,False
+RT-IoT2022,707,EWC,ewc-lambda,0.1,0.4750434528964391,True
+RT-IoT2022,707,FedAvg,learning-rate,0.001,0.4462574125561627,False
+RT-IoT2022,707,FedAvg,learning-rate,0.0005,0.3966524914466767,False
+RT-IoT2022,707,FedAvg,learning-rate,0.002,0.45825317296164697,True
+RT-IoT2022,707,FedProK (adapted),fedprok-translation-weight,1.0,0.4583113073435154,False
+RT-IoT2022,707,FedProK (adapted),fedprok-translation-weight,0.5,0.4586807592313324,True
+RT-IoT2022,707,FedProK (adapted),fedprok-translation-weight,2.0,0.4553177339360633,False
+RT-IoT2022,707,FedProto,lambda-proto,0.25,0.48997056717162457,False
+RT-IoT2022,707,FedProto,lambda-proto,0.125,0.5453718048996385,True
+RT-IoT2022,707,FedProto,lambda-proto,0.5,0.43343654435979556,False
+RT-IoT2022,707,FedProx,fedprox-mu,0.01,0.2069645039634556,False
+RT-IoT2022,707,FedProx,fedprox-mu,0.005,0.22884203522272437,True
+RT-IoT2022,707,FedProx,fedprox-mu,0.02,0.21100506514866232,False
+RT-IoT2022,707,FedACM,fedprox-mu,0.0025,0.6805445307263979,False
+RT-IoT2022,707,FedACM,fedprox-mu,0.00125,0.6874722393787979,True
+RT-IoT2022,707,FedACM,fedprox-mu,0.005,0.5936405070209544,False
+RT-IoT2022,707,LwF,lambda-kd,0.1,0.43988371341161275,False
+RT-IoT2022,707,LwF,lambda-kd,0.05,0.4350100449871275,False
+RT-IoT2022,707,LwF,lambda-kd,0.2,0.44133985337126186,True
+RT-IoT2022,707,FedACM Simple,fedprox-mu,0.0025,0.6428538726916715,False
+RT-IoT2022,707,FedACM Simple,fedprox-mu,0.00125,0.6826395855367147,True
+RT-IoT2022,707,FedACM Simple,fedprox-mu,0.005,0.617880118814993,False
+RT-IoT2022,808,EWC,ewc-lambda,0.05,0.30224007702472583,False
+RT-IoT2022,808,EWC,ewc-lambda,0.025,0.30346213993389975,True
+RT-IoT2022,808,EWC,ewc-lambda,0.1,0.29953886822522896,False
+RT-IoT2022,808,FedAvg,learning-rate,0.001,0.29276269165669033,False
+RT-IoT2022,808,FedAvg,learning-rate,0.0005,0.2831776824560101,False
+RT-IoT2022,808,FedAvg,learning-rate,0.002,0.29583913622492797,True
+RT-IoT2022,808,FedProK (adapted),fedprok-translation-weight,1.0,0.20980794624420473,False
+RT-IoT2022,808,FedProK (adapted),fedprok-translation-weight,0.5,0.21054360932628902,True
+RT-IoT2022,808,FedProK (adapted),fedprok-translation-weight,2.0,0.2096867120486312,False
+RT-IoT2022,808,FedProto,lambda-proto,0.25,0.2598315587003236,True
+RT-IoT2022,808,FedProto,lambda-proto,0.125,0.2504814849800559,False
+RT-IoT2022,808,FedProto,lambda-proto,0.5,0.2512006085516556,False
+RT-IoT2022,808,FedProx,fedprox-mu,0.01,0.22577080300681626,False
+RT-IoT2022,808,FedProx,fedprox-mu,0.005,0.23914817409510924,True
+RT-IoT2022,808,FedProx,fedprox-mu,0.02,0.2376083622515278,False
+RT-IoT2022,808,FedACM,fedprox-mu,0.0025,0.6556413501888088,True
+RT-IoT2022,808,FedACM,fedprox-mu,0.00125,0.6041835226211969,False
+RT-IoT2022,808,FedACM,fedprox-mu,0.005,0.6432644954318735,False
+RT-IoT2022,808,LwF,lambda-kd,0.1,0.3565215592845414,False
+RT-IoT2022,808,LwF,lambda-kd,0.05,0.33750464082905673,False
+RT-IoT2022,808,LwF,lambda-kd,0.2,0.3844444129059265,True
+RT-IoT2022,808,FedACM Simple,fedprox-mu,0.0025,0.5819885403561408,False
+RT-IoT2022,808,FedACM Simple,fedprox-mu,0.00125,0.588616375435951,False
+RT-IoT2022,808,FedACM Simple,fedprox-mu,0.005,0.5897338355008187,True
+RT-IoT2022,909,EWC,ewc-lambda,0.05,0.32153345265204686,True
+RT-IoT2022,909,EWC,ewc-lambda,0.025,0.3192491958751073,False
+RT-IoT2022,909,EWC,ewc-lambda,0.1,0.30807604622458024,False
+RT-IoT2022,909,FedAvg,learning-rate,0.001,0.24296095956719435,False
+RT-IoT2022,909,FedAvg,learning-rate,0.0005,0.2883542678199781,True
+RT-IoT2022,909,FedAvg,learning-rate,0.002,0.23565386591128043,False
+RT-IoT2022,909,FedProK (adapted),fedprok-translation-weight,1.0,0.3140071581712733,False
+RT-IoT2022,909,FedProK (adapted),fedprok-translation-weight,0.5,0.3715248081814217,True
+RT-IoT2022,909,FedProK (adapted),fedprok-translation-weight,2.0,0.36125987926872044,False
+RT-IoT2022,909,FedProto,lambda-proto,0.25,0.3901990689340829,True
+RT-IoT2022,909,FedProto,lambda-proto,0.125,0.36042303362590733,False
+RT-IoT2022,909,FedProto,lambda-proto,0.5,0.3808381504707717,False
+RT-IoT2022,909,FedProx,fedprox-mu,0.01,0.15654780800546453,False
+RT-IoT2022,909,FedProx,fedprox-mu,0.005,0.21048948187146568,False
+RT-IoT2022,909,FedProx,fedprox-mu,0.02,0.29200061081009887,True
+RT-IoT2022,909,FedACM,fedprox-mu,0.0025,0.6135907381740654,True
+RT-IoT2022,909,FedACM,fedprox-mu,0.00125,0.5775219445640597,False
+RT-IoT2022,909,FedACM,fedprox-mu,0.005,0.5810302484270953,False
+RT-IoT2022,909,LwF,lambda-kd,0.1,0.2874964316306903,False
+RT-IoT2022,909,LwF,lambda-kd,0.05,0.41356906332180515,True
+RT-IoT2022,909,LwF,lambda-kd,0.2,0.28507977742230745,False
+RT-IoT2022,909,FedACM Simple,fedprox-mu,0.0025,0.6156273172301562,False
+RT-IoT2022,909,FedACM Simple,fedprox-mu,0.00125,0.6001639778062935,False
+RT-IoT2022,909,FedACM Simple,fedprox-mu,0.005,0.6196405150098927,True
+RT-IoT2022,1001,EWC,ewc-lambda,0.05,0.4273421677496507,False
+RT-IoT2022,1001,EWC,ewc-lambda,0.025,0.42777597742843715,False
+RT-IoT2022,1001,EWC,ewc-lambda,0.1,0.43037918364013933,True
+RT-IoT2022,1001,FedAvg,learning-rate,0.001,0.4276781413993512,False
+RT-IoT2022,1001,FedAvg,learning-rate,0.0005,0.43207091851603674,False
+RT-IoT2022,1001,FedAvg,learning-rate,0.002,0.5159789358264629,True
+RT-IoT2022,1001,FedProK (adapted),fedprok-translation-weight,1.0,0.4436767002961756,False
+RT-IoT2022,1001,FedProK (adapted),fedprok-translation-weight,0.5,0.4442821300711817,True
+RT-IoT2022,1001,FedProK (adapted),fedprok-translation-weight,2.0,0.42744503843494536,False
+RT-IoT2022,1001,FedProto,lambda-proto,0.25,0.49546238565226436,False
+RT-IoT2022,1001,FedProto,lambda-proto,0.125,0.5096977714596326,True
+RT-IoT2022,1001,FedProto,lambda-proto,0.5,0.5001148964647099,False
+RT-IoT2022,1001,FedProx,fedprox-mu,0.01,0.44949704523888956,True
+RT-IoT2022,1001,FedProx,fedprox-mu,0.005,0.4461115105558126,False
+RT-IoT2022,1001,FedProx,fedprox-mu,0.02,0.4448838095315358,False
+RT-IoT2022,1001,FedACM,fedprox-mu,0.0025,0.7288461301743715,True
+RT-IoT2022,1001,FedACM,fedprox-mu,0.00125,0.7095728888196801,False
+RT-IoT2022,1001,FedACM,fedprox-mu,0.005,0.7147012124414718,False
+RT-IoT2022,1001,LwF,lambda-kd,0.1,0.3671862247419592,False
+RT-IoT2022,1001,LwF,lambda-kd,0.05,0.3622350963593237,False
+RT-IoT2022,1001,LwF,lambda-kd,0.2,0.5062828078218787,True
+RT-IoT2022,1001,FedACM Simple,fedprox-mu,0.0025,0.7610200078894724,True
+RT-IoT2022,1001,FedACM Simple,fedprox-mu,0.00125,0.7561681976607774,False
+RT-IoT2022,1001,FedACM Simple,fedprox-mu,0.005,0.6714377591999449,False
+RT-IoT2022,1337,EWC,ewc-lambda,0.05,0.20825030374852047,False
+RT-IoT2022,1337,EWC,ewc-lambda,0.025,0.208561011159606,True
+RT-IoT2022,1337,EWC,ewc-lambda,0.1,0.20828868320156468,False
+RT-IoT2022,1337,FedAvg,learning-rate,0.001,0.21026206230620378,True
+RT-IoT2022,1337,FedAvg,learning-rate,0.0005,0.20688425715388092,False
+RT-IoT2022,1337,FedAvg,learning-rate,0.002,0.2092306543125444,False
+RT-IoT2022,1337,FedProK (adapted),fedprok-translation-weight,1.0,0.20942298052969877,True
+RT-IoT2022,1337,FedProK (adapted),fedprok-translation-weight,0.5,0.20931148658297127,False
+RT-IoT2022,1337,FedProK (adapted),fedprok-translation-weight,2.0,0.20931189863502117,False
+RT-IoT2022,1337,FedProto,lambda-proto,0.25,0.3108338103258439,False
+RT-IoT2022,1337,FedProto,lambda-proto,0.125,0.3807111043562263,True
+RT-IoT2022,1337,FedProto,lambda-proto,0.5,0.26956668678420553,False
+RT-IoT2022,1337,FedProx,fedprox-mu,0.01,0.25734773437080394,True
+RT-IoT2022,1337,FedProx,fedprox-mu,0.005,0.19719649133375036,False
+RT-IoT2022,1337,FedProx,fedprox-mu,0.02,0.2569971232189849,False
+RT-IoT2022,1337,FedACM,fedprox-mu,0.0025,0.7188521856696318,False
+RT-IoT2022,1337,FedACM,fedprox-mu,0.00125,0.6980941389483623,False
+RT-IoT2022,1337,FedACM,fedprox-mu,0.005,0.7474572586958247,True
+RT-IoT2022,1337,LwF,lambda-kd,0.1,0.21833680329520588,True
+RT-IoT2022,1337,LwF,lambda-kd,0.05,0.21330838915962583,False
+RT-IoT2022,1337,LwF,lambda-kd,0.2,0.2136070717133587,False
+RT-IoT2022,1337,FedACM Simple,fedprox-mu,0.0025,0.7026765527662628,False
+RT-IoT2022,1337,FedACM Simple,fedprox-mu,0.00125,0.7037579267877988,True
+RT-IoT2022,1337,FedACM Simple,fedprox-mu,0.005,0.7022812556194746,False
+RT-IoT2022,2025,EWC,ewc-lambda,0.05,0.4703724405212902,False
+RT-IoT2022,2025,EWC,ewc-lambda,0.025,0.499632561509491,True
+RT-IoT2022,2025,EWC,ewc-lambda,0.1,0.466551345724788,False
+RT-IoT2022,2025,FedAvg,learning-rate,0.001,0.5188525855911941,True
+RT-IoT2022,2025,FedAvg,learning-rate,0.0005,0.4156031153250355,False
+RT-IoT2022,2025,FedAvg,learning-rate,0.002,0.4636072364482275,False
+RT-IoT2022,2025,FedProK (adapted),fedprok-translation-weight,1.0,0.36159151522848704,False
+RT-IoT2022,2025,FedProK (adapted),fedprok-translation-weight,0.5,0.4357216712321688,True
+RT-IoT2022,2025,FedProK (adapted),fedprok-translation-weight,2.0,0.3737930530160116,False
+RT-IoT2022,2025,FedProto,lambda-proto,0.25,0.5032295242126462,False
+RT-IoT2022,2025,FedProto,lambda-proto,0.125,0.5961651979611281,True
+RT-IoT2022,2025,FedProto,lambda-proto,0.5,0.48943394059036077,False
+RT-IoT2022,2025,FedProx,fedprox-mu,0.01,0.4276500169403927,True
+RT-IoT2022,2025,FedProx,fedprox-mu,0.005,0.4248848141212566,False
+RT-IoT2022,2025,FedProx,fedprox-mu,0.02,0.3857076136447972,False
+RT-IoT2022,2025,FedACM,fedprox-mu,0.0025,0.6328323510396249,False
+RT-IoT2022,2025,FedACM,fedprox-mu,0.00125,0.6294264570050085,False
+RT-IoT2022,2025,FedACM,fedprox-mu,0.005,0.6717158248010189,True
+RT-IoT2022,2025,LwF,lambda-kd,0.1,0.5826859565370545,False
+RT-IoT2022,2025,LwF,lambda-kd,0.05,0.5976920904404825,True
+RT-IoT2022,2025,LwF,lambda-kd,0.2,0.5217742461015665,False
+RT-IoT2022,2025,FedACM Simple,fedprox-mu,0.0025,0.6464210312726019,False
+RT-IoT2022,2025,FedACM Simple,fedprox-mu,0.00125,0.6312607672993381,False
+RT-IoT2022,2025,FedACM Simple,fedprox-mu,0.005,0.6719602708017574,True
+RT-IoT2022,2718,EWC,ewc-lambda,0.05,0.2951358826906258,False
+RT-IoT2022,2718,EWC,ewc-lambda,0.025,0.31292090855446225,True
+RT-IoT2022,2718,EWC,ewc-lambda,0.1,0.23955677574249148,False
+RT-IoT2022,2718,FedAvg,learning-rate,0.001,0.2521567894677048,False
+RT-IoT2022,2718,FedAvg,learning-rate,0.0005,0.27672657159573627,True
+RT-IoT2022,2718,FedAvg,learning-rate,0.002,0.1924401754230737,False
+RT-IoT2022,2718,FedProK (adapted),fedprok-translation-weight,1.0,0.29186140919673315,False
+RT-IoT2022,2718,FedProK (adapted),fedprok-translation-weight,0.5,0.33929640171012526,True
+RT-IoT2022,2718,FedProK (adapted),fedprok-translation-weight,2.0,0.2981113794849422,False
+RT-IoT2022,2718,FedProto,lambda-proto,0.25,0.277577628229883,False
+RT-IoT2022,2718,FedProto,lambda-proto,0.125,0.280059378181826,True
+RT-IoT2022,2718,FedProto,lambda-proto,0.5,0.2491446442344806,False
+RT-IoT2022,2718,FedProx,fedprox-mu,0.01,0.21517462949702681,True
+RT-IoT2022,2718,FedProx,fedprox-mu,0.005,0.16121089981699843,False
+RT-IoT2022,2718,FedProx,fedprox-mu,0.02,0.187498348840504,False
+RT-IoT2022,2718,FedACM,fedprox-mu,0.0025,0.5685553167075803,True
+RT-IoT2022,2718,FedACM,fedprox-mu,0.00125,0.5677613190911323,False
+RT-IoT2022,2718,FedACM,fedprox-mu,0.005,0.5665818607660629,False
+RT-IoT2022,2718,LwF,lambda-kd,0.1,0.3262302090264101,True
+RT-IoT2022,2718,LwF,lambda-kd,0.05,0.325130219861876,False
+RT-IoT2022,2718,LwF,lambda-kd,0.2,0.3243778021039008,False
+RT-IoT2022,2718,FedACM Simple,fedprox-mu,0.0025,0.5473558248443328,False
+RT-IoT2022,2718,FedACM Simple,fedprox-mu,0.00125,0.5623777111559699,False
+RT-IoT2022,2718,FedACM Simple,fedprox-mu,0.005,0.5694158314060869,True
+X-IIoTID,7,EWC,ewc-lambda,0.05,0.5389610252778338,False
+X-IIoTID,7,EWC,ewc-lambda,0.025,0.5500309396768875,False
+X-IIoTID,7,EWC,ewc-lambda,0.1,0.5569114062411973,True
+X-IIoTID,7,FedAvg,learning-rate,0.001,0.5733641295395271,True
+X-IIoTID,7,FedAvg,learning-rate,0.0005,0.41579634551744915,False
+X-IIoTID,7,FedAvg,learning-rate,0.002,0.5331618043436557,False
+X-IIoTID,7,FedProK (adapted),fedprok-translation-weight,1.0,0.5676732182359079,False
+X-IIoTID,7,FedProK (adapted),fedprok-translation-weight,0.5,0.5716797631094623,True
+X-IIoTID,7,FedProK (adapted),fedprok-translation-weight,2.0,0.5713132835640942,False
+X-IIoTID,7,FedProto,lambda-proto,0.25,0.5138100100352393,True
+X-IIoTID,7,FedProto,lambda-proto,0.125,0.4362431264548315,False
+X-IIoTID,7,FedProto,lambda-proto,0.5,0.44876601081769635,False
+X-IIoTID,7,FedProx,fedprox-mu,0.01,0.557284627198928,False
+X-IIoTID,7,FedProx,fedprox-mu,0.005,0.6034294085906056,True
+X-IIoTID,7,FedProx,fedprox-mu,0.02,0.519223254734681,False
+X-IIoTID,7,FedACM,fedprox-mu,0.01,0.6860856713704278,True
+X-IIoTID,7,FedACM,fedprox-mu,0.005,0.6522435241566273,False
+X-IIoTID,7,FedACM,fedprox-mu,0.02,0.6846042386391391,False
+X-IIoTID,7,LwF,lambda-kd,0.1,0.5690834660029285,True
+X-IIoTID,7,LwF,lambda-kd,0.05,0.5340692344234288,False
+X-IIoTID,7,LwF,lambda-kd,0.2,0.5430863999989501,False
+X-IIoTID,7,FedACM Simple,fedprox-mu,0.01,0.6701356810740691,False
+X-IIoTID,7,FedACM Simple,fedprox-mu,0.005,0.6723558268669387,True
+X-IIoTID,7,FedACM Simple,fedprox-mu,0.02,0.6561979110936261,False
+X-IIoTID,42,EWC,ewc-lambda,0.05,0.6890580209573407,True
+X-IIoTID,42,EWC,ewc-lambda,0.025,0.6750759919185993,False
+X-IIoTID,42,EWC,ewc-lambda,0.1,0.6853687999233354,False
+X-IIoTID,42,FedAvg,learning-rate,0.001,0.7543851782292235,True
+X-IIoTID,42,FedAvg,learning-rate,0.0005,0.6134430299877567,False
+X-IIoTID,42,FedAvg,learning-rate,0.002,0.6592121302087823,False
+X-IIoTID,42,FedProK (adapted),fedprok-translation-weight,1.0,0.7682808268728902,False
+X-IIoTID,42,FedProK (adapted),fedprok-translation-weight,0.5,0.8100626043768738,True
+X-IIoTID,42,FedProK (adapted),fedprok-translation-weight,2.0,0.7358228569983671,False
+X-IIoTID,42,FedProto,lambda-proto,0.25,0.48047915630047455,False
+X-IIoTID,42,FedProto,lambda-proto,0.125,0.5889690028612129,True
+X-IIoTID,42,FedProto,lambda-proto,0.5,0.5745794358219435,False
+X-IIoTID,42,FedProx,fedprox-mu,0.01,0.5957138328887281,True
+X-IIoTID,42,FedProx,fedprox-mu,0.005,0.5911199160188976,False
+X-IIoTID,42,FedProx,fedprox-mu,0.02,0.5509517826579882,False
+X-IIoTID,42,FedACM,fedprox-mu,0.01,0.7409818285006603,False
+X-IIoTID,42,FedACM,fedprox-mu,0.005,0.7528980337230763,True
+X-IIoTID,42,FedACM,fedprox-mu,0.02,0.7149390459698463,False
+X-IIoTID,42,LwF,lambda-kd,0.1,0.6385473844137876,False
+X-IIoTID,42,LwF,lambda-kd,0.05,0.7227611338095569,False
+X-IIoTID,42,LwF,lambda-kd,0.2,0.7529699809954409,True
+X-IIoTID,42,FedACM Simple,fedprox-mu,0.01,0.7493397032160587,False
+X-IIoTID,42,FedACM Simple,fedprox-mu,0.005,0.7628031947393723,True
+X-IIoTID,42,FedACM Simple,fedprox-mu,0.02,0.7350023890360109,False
+X-IIoTID,101,EWC,ewc-lambda,0.05,0.2376629852450507,False
+X-IIoTID,101,EWC,ewc-lambda,0.025,0.25148664134139687,True
+X-IIoTID,101,EWC,ewc-lambda,0.1,0.24063685178713676,False
+X-IIoTID,101,FedAvg,learning-rate,0.001,0.21501178901008422,True
+X-IIoTID,101,FedAvg,learning-rate,0.0005,0.19451799338958176,False
+X-IIoTID,101,FedAvg,learning-rate,0.002,0.19897828585023453,False
+X-IIoTID,101,FedProK (adapted),fedprok-translation-weight,1.0,0.20242077239938464,True
+X-IIoTID,101,FedProK (adapted),fedprok-translation-weight,0.5,0.18686630159946793,False
+X-IIoTID,101,FedProK (adapted),fedprok-translation-weight,2.0,0.19646246017959845,False
+X-IIoTID,101,FedProto,lambda-proto,0.25,0.16332853588848306,False
+X-IIoTID,101,FedProto,lambda-proto,0.125,0.16012727921204697,False
+X-IIoTID,101,FedProto,lambda-proto,0.5,0.20184750496273612,True
+X-IIoTID,101,FedProx,fedprox-mu,0.01,0.5017436881546046,False
+X-IIoTID,101,FedProx,fedprox-mu,0.005,0.5904869524530135,True
+X-IIoTID,101,FedProx,fedprox-mu,0.02,0.4807753369750042,False
+X-IIoTID,101,FedACM,fedprox-mu,0.01,0.6421967937769831,False
+X-IIoTID,101,FedACM,fedprox-mu,0.005,0.6200448091127514,False
+X-IIoTID,101,FedACM,fedprox-mu,0.02,0.6704135497417332,True
+X-IIoTID,101,LwF,lambda-kd,0.1,0.2009995893807333,True
+X-IIoTID,101,LwF,lambda-kd,0.05,0.19663685291201202,False
+X-IIoTID,101,LwF,lambda-kd,0.2,0.19560743397343364,False
+X-IIoTID,101,FedACM Simple,fedprox-mu,0.01,0.671945021615165,False
+X-IIoTID,101,FedACM Simple,fedprox-mu,0.005,0.6733474084282954,True
+X-IIoTID,101,FedACM Simple,fedprox-mu,0.02,0.6475233699700353,False
+X-IIoTID,202,EWC,ewc-lambda,0.05,0.6425184707266861,True
+X-IIoTID,202,EWC,ewc-lambda,0.025,0.5776455264532323,False
+X-IIoTID,202,EWC,ewc-lambda,0.1,0.563835100576914,False
+X-IIoTID,202,FedAvg,learning-rate,0.001,0.5598596515957139,False
+X-IIoTID,202,FedAvg,learning-rate,0.0005,0.6103329938641691,True
+X-IIoTID,202,FedAvg,learning-rate,0.002,0.5109396962608581,False
+X-IIoTID,202,FedProK (adapted),fedprok-translation-weight,1.0,0.5880885958075293,False
+X-IIoTID,202,FedProK (adapted),fedprok-translation-weight,0.5,0.5384561073587444,False
+X-IIoTID,202,FedProK (adapted),fedprok-translation-weight,2.0,0.5893740863589626,True
+X-IIoTID,202,FedProto,lambda-proto,0.25,0.3920403051238034,False
+X-IIoTID,202,FedProto,lambda-proto,0.125,0.4748046033273555,True
+X-IIoTID,202,FedProto,lambda-proto,0.5,0.4059242066086119,False
+X-IIoTID,202,FedProx,fedprox-mu,0.01,0.5399564079023098,False
+X-IIoTID,202,FedProx,fedprox-mu,0.005,0.574282263862276,True
+X-IIoTID,202,FedProx,fedprox-mu,0.02,0.5739198342547335,False
+X-IIoTID,202,FedACM,fedprox-mu,0.01,0.6850872440295718,True
+X-IIoTID,202,FedACM,fedprox-mu,0.005,0.6686760508246363,False
+X-IIoTID,202,FedACM,fedprox-mu,0.02,0.6674384372837833,False
+X-IIoTID,202,LwF,lambda-kd,0.1,0.4967173335457744,False
+X-IIoTID,202,LwF,lambda-kd,0.05,0.5307561946169148,False
+X-IIoTID,202,LwF,lambda-kd,0.2,0.5755888674153588,True
+X-IIoTID,202,FedACM Simple,fedprox-mu,0.01,0.7109832704063112,False
+X-IIoTID,202,FedACM Simple,fedprox-mu,0.005,0.7299667949818497,True
+X-IIoTID,202,FedACM Simple,fedprox-mu,0.02,0.6968189774337399,False
+X-IIoTID,303,EWC,ewc-lambda,0.05,0.7015085476779521,False
+X-IIoTID,303,EWC,ewc-lambda,0.025,0.720828827912585,True
+X-IIoTID,303,EWC,ewc-lambda,0.1,0.6889590035271954,False
+X-IIoTID,303,FedAvg,learning-rate,0.001,0.6931275402765015,True
+X-IIoTID,303,FedAvg,learning-rate,0.0005,0.6583572562985864,False
+X-IIoTID,303,FedAvg,learning-rate,0.002,0.5827540807428019,False
+X-IIoTID,303,FedProK (adapted),fedprok-translation-weight,1.0,0.6993078607434133,True
+X-IIoTID,303,FedProK (adapted),fedprok-translation-weight,0.5,0.6762501597118349,False
+X-IIoTID,303,FedProK (adapted),fedprok-translation-weight,2.0,0.6712360277114837,False
+X-IIoTID,303,FedProto,lambda-proto,0.25,0.4416600370782814,False
+X-IIoTID,303,FedProto,lambda-proto,0.125,0.469038591928172,True
+X-IIoTID,303,FedProto,lambda-proto,0.5,0.42349935918087517,False
+X-IIoTID,303,FedProx,fedprox-mu,0.01,0.5452230140690537,False
+X-IIoTID,303,FedProx,fedprox-mu,0.005,0.6437403632881201,True
+X-IIoTID,303,FedProx,fedprox-mu,0.02,0.5502339000395544,False
+X-IIoTID,303,FedACM,fedprox-mu,0.01,0.7920775589777467,False
+X-IIoTID,303,FedACM,fedprox-mu,0.005,0.8056134263099264,True
+X-IIoTID,303,FedACM,fedprox-mu,0.02,0.7846878697735131,False
+X-IIoTID,303,LwF,lambda-kd,0.1,0.6200563288655114,False
+X-IIoTID,303,LwF,lambda-kd,0.05,0.6103010488498127,False
+X-IIoTID,303,LwF,lambda-kd,0.2,0.7067539360765269,True
+X-IIoTID,303,FedACM Simple,fedprox-mu,0.01,0.7880804857724406,False
+X-IIoTID,303,FedACM Simple,fedprox-mu,0.005,0.8004716889615716,True
+X-IIoTID,303,FedACM Simple,fedprox-mu,0.02,0.7821044263843954,False
+X-IIoTID,404,EWC,ewc-lambda,0.05,0.46747954469163877,True
+X-IIoTID,404,EWC,ewc-lambda,0.025,0.4624491347425197,False
+X-IIoTID,404,EWC,ewc-lambda,0.1,0.43351729368204445,False
+X-IIoTID,404,FedAvg,learning-rate,0.001,0.5668328244649827,True
+X-IIoTID,404,FedAvg,learning-rate,0.0005,0.4122558895362758,False
+X-IIoTID,404,FedAvg,learning-rate,0.002,0.5285428017034343,False
+X-IIoTID,404,FedProK (adapted),fedprok-translation-weight,1.0,0.4893687867496334,False
+X-IIoTID,404,FedProK (adapted),fedprok-translation-weight,0.5,0.48919714188918323,False
+X-IIoTID,404,FedProK (adapted),fedprok-translation-weight,2.0,0.534530609024151,True
+X-IIoTID,404,FedProto,lambda-proto,0.25,0.45501705804443604,False
+X-IIoTID,404,FedProto,lambda-proto,0.125,0.47884309994818486,True
+X-IIoTID,404,FedProto,lambda-proto,0.5,0.454988897912597,False
+X-IIoTID,404,FedProx,fedprox-mu,0.01,0.4967208781494268,False
+X-IIoTID,404,FedProx,fedprox-mu,0.005,0.563144698685788,True
+X-IIoTID,404,FedProx,fedprox-mu,0.02,0.4305980744530987,False
+X-IIoTID,404,FedACM,fedprox-mu,0.01,0.6195537463326263,False
+X-IIoTID,404,FedACM,fedprox-mu,0.005,0.6285558549228175,True
+X-IIoTID,404,FedACM,fedprox-mu,0.02,0.6075556987960724,False
+X-IIoTID,404,LwF,lambda-kd,0.1,0.5287275779767979,True
+X-IIoTID,404,LwF,lambda-kd,0.05,0.4653914705277084,False
+X-IIoTID,404,LwF,lambda-kd,0.2,0.48024860930430346,False
+X-IIoTID,404,FedACM Simple,fedprox-mu,0.01,0.6174823307743289,True
+X-IIoTID,404,FedACM Simple,fedprox-mu,0.005,0.6059454610943616,False
+X-IIoTID,404,FedACM Simple,fedprox-mu,0.02,0.5556833992272233,False
+X-IIoTID,505,EWC,ewc-lambda,0.05,0.5437694632346133,True
+X-IIoTID,505,EWC,ewc-lambda,0.025,0.4515171829276937,False
+X-IIoTID,505,EWC,ewc-lambda,0.1,0.5032197489592611,False
+X-IIoTID,505,FedAvg,learning-rate,0.001,0.4641358755464998,False
+X-IIoTID,505,FedAvg,learning-rate,0.0005,0.5010350931277332,True
+X-IIoTID,505,FedAvg,learning-rate,0.002,0.47308518969059354,False
+X-IIoTID,505,FedProK (adapted),fedprok-translation-weight,1.0,0.5393488330006233,True
+X-IIoTID,505,FedProK (adapted),fedprok-translation-weight,0.5,0.5128780082711693,False
+X-IIoTID,505,FedProK (adapted),fedprok-translation-weight,2.0,0.47604483803206304,False
+X-IIoTID,505,FedProto,lambda-proto,0.25,0.3925192021414715,True
+X-IIoTID,505,FedProto,lambda-proto,0.125,0.2958249896846036,False
+X-IIoTID,505,FedProto,lambda-proto,0.5,0.2940312378266274,False
+X-IIoTID,505,FedProx,fedprox-mu,0.01,0.6468404134075159,True
+X-IIoTID,505,FedProx,fedprox-mu,0.005,0.5389575565407623,False
+X-IIoTID,505,FedProx,fedprox-mu,0.02,0.6416313919253611,False
+X-IIoTID,505,FedACM,fedprox-mu,0.01,0.7010124156468083,False
+X-IIoTID,505,FedACM,fedprox-mu,0.005,0.6886148011989432,False
+X-IIoTID,505,FedACM,fedprox-mu,0.02,0.726446098726728,True
+X-IIoTID,505,LwF,lambda-kd,0.1,0.37104531794342377,False
+X-IIoTID,505,LwF,lambda-kd,0.05,0.44535751724602946,False
+X-IIoTID,505,LwF,lambda-kd,0.2,0.5319845041906704,True
+X-IIoTID,505,FedACM Simple,fedprox-mu,0.01,0.7075882718302516,False
+X-IIoTID,505,FedACM Simple,fedprox-mu,0.005,0.6977491845651917,False
+X-IIoTID,505,FedACM Simple,fedprox-mu,0.02,0.7202766574456914,True
+X-IIoTID,606,EWC,ewc-lambda,0.05,0.42123139264911985,False
+X-IIoTID,606,EWC,ewc-lambda,0.025,0.4666463107140853,True
+X-IIoTID,606,EWC,ewc-lambda,0.1,0.32933842864505636,False
+X-IIoTID,606,FedAvg,learning-rate,0.001,0.4189983939641115,True
+X-IIoTID,606,FedAvg,learning-rate,0.0005,0.36585451609284314,False
+X-IIoTID,606,FedAvg,learning-rate,0.002,0.37566771464831294,False
+X-IIoTID,606,FedProK (adapted),fedprok-translation-weight,1.0,0.5607115867183435,False
+X-IIoTID,606,FedProK (adapted),fedprok-translation-weight,0.5,0.5047472652917111,False
+X-IIoTID,606,FedProK (adapted),fedprok-translation-weight,2.0,0.5705183129918894,True
+X-IIoTID,606,FedProto,lambda-proto,0.25,0.44514543772211435,True
+X-IIoTID,606,FedProto,lambda-proto,0.125,0.3855165457781218,False
+X-IIoTID,606,FedProto,lambda-proto,0.5,0.36621768693071366,False
+X-IIoTID,606,FedProx,fedprox-mu,0.01,0.48993725427604284,True
+X-IIoTID,606,FedProx,fedprox-mu,0.005,0.48956117722095566,False
+X-IIoTID,606,FedProx,fedprox-mu,0.02,0.4890702369452632,False
+X-IIoTID,606,FedACM,fedprox-mu,0.01,0.6501048238668204,True
+X-IIoTID,606,FedACM,fedprox-mu,0.005,0.6420689125221424,False
+X-IIoTID,606,FedACM,fedprox-mu,0.02,0.6424223932895216,False
+X-IIoTID,606,LwF,lambda-kd,0.1,0.355400294637958,False
+X-IIoTID,606,LwF,lambda-kd,0.05,0.44274643576234085,True
+X-IIoTID,606,LwF,lambda-kd,0.2,0.43823118122034527,False
+X-IIoTID,606,FedACM Simple,fedprox-mu,0.01,0.6637393060526267,True
+X-IIoTID,606,FedACM Simple,fedprox-mu,0.005,0.6271654798524394,False
+X-IIoTID,606,FedACM Simple,fedprox-mu,0.02,0.6396293803548583,False
+X-IIoTID,707,EWC,ewc-lambda,0.05,0.3338352258658327,False
+X-IIoTID,707,EWC,ewc-lambda,0.025,0.4146958152906583,True
+X-IIoTID,707,EWC,ewc-lambda,0.1,0.33480504055004134,False
+X-IIoTID,707,FedAvg,learning-rate,0.001,0.33225125118891274,False
+X-IIoTID,707,FedAvg,learning-rate,0.0005,0.36924672629795363,True
+X-IIoTID,707,FedAvg,learning-rate,0.002,0.2872444294261443,False
+X-IIoTID,707,FedProK (adapted),fedprok-translation-weight,1.0,0.42282771610127723,False
+X-IIoTID,707,FedProK (adapted),fedprok-translation-weight,0.5,0.42668336447929167,True
+X-IIoTID,707,FedProK (adapted),fedprok-translation-weight,2.0,0.41579821597416255,False
+X-IIoTID,707,FedProto,lambda-proto,0.25,0.24215641053972395,False
+X-IIoTID,707,FedProto,lambda-proto,0.125,0.19654922530641722,False
+X-IIoTID,707,FedProto,lambda-proto,0.5,0.2551834991298815,True
+X-IIoTID,707,FedProx,fedprox-mu,0.01,0.5124568918095531,False
+X-IIoTID,707,FedProx,fedprox-mu,0.005,0.5446609212054516,True
+X-IIoTID,707,FedProx,fedprox-mu,0.02,0.4914310682823272,False
+X-IIoTID,707,FedACM,fedprox-mu,0.01,0.6983030074961326,False
+X-IIoTID,707,FedACM,fedprox-mu,0.005,0.7439008365505753,True
+X-IIoTID,707,FedACM,fedprox-mu,0.02,0.6988591520709622,False
+X-IIoTID,707,LwF,lambda-kd,0.1,0.33725446217723665,True
+X-IIoTID,707,LwF,lambda-kd,0.05,0.32978430183053375,False
+X-IIoTID,707,LwF,lambda-kd,0.2,0.330306779549839,False
+X-IIoTID,707,FedACM Simple,fedprox-mu,0.01,0.6869826213645445,False
+X-IIoTID,707,FedACM Simple,fedprox-mu,0.005,0.7382450752343641,True
+X-IIoTID,707,FedACM Simple,fedprox-mu,0.02,0.6897690402432864,False
+X-IIoTID,808,EWC,ewc-lambda,0.05,0.5781934373609859,False
+X-IIoTID,808,EWC,ewc-lambda,0.025,0.6464593808149902,True
+X-IIoTID,808,EWC,ewc-lambda,0.1,0.6136353776628896,False
+X-IIoTID,808,FedAvg,learning-rate,0.001,0.5022242705088547,False
+X-IIoTID,808,FedAvg,learning-rate,0.0005,0.5711343039342328,True
+X-IIoTID,808,FedAvg,learning-rate,0.002,0.5655188842443655,False
+X-IIoTID,808,FedProK (adapted),fedprok-translation-weight,1.0,0.5513436355131464,False
+X-IIoTID,808,FedProK (adapted),fedprok-translation-weight,0.5,0.5661354269238744,True
+X-IIoTID,808,FedProK (adapted),fedprok-translation-weight,2.0,0.559131233315402,False
+X-IIoTID,808,FedProto,lambda-proto,0.25,0.480692244063337,True
+X-IIoTID,808,FedProto,lambda-proto,0.125,0.47663429630238474,False
+X-IIoTID,808,FedProto,lambda-proto,0.5,0.4550078261616212,False
+X-IIoTID,808,FedProx,fedprox-mu,0.01,0.5825075196697146,False
+X-IIoTID,808,FedProx,fedprox-mu,0.005,0.5916506481140305,True
+X-IIoTID,808,FedProx,fedprox-mu,0.02,0.5450237024059891,False
+X-IIoTID,808,FedACM,fedprox-mu,0.01,0.7359531452402512,False
+X-IIoTID,808,FedACM,fedprox-mu,0.005,0.7388660526153399,True
+X-IIoTID,808,FedACM,fedprox-mu,0.02,0.7222772664419927,False
+X-IIoTID,808,LwF,lambda-kd,0.1,0.560680853778845,False
+X-IIoTID,808,LwF,lambda-kd,0.05,0.5955041954918662,True
+X-IIoTID,808,LwF,lambda-kd,0.2,0.5610523224161484,False
+X-IIoTID,808,FedACM Simple,fedprox-mu,0.01,0.7432862049587102,True
+X-IIoTID,808,FedACM Simple,fedprox-mu,0.005,0.7219194407022196,False
+X-IIoTID,808,FedACM Simple,fedprox-mu,0.02,0.7133103563164227,False
+X-IIoTID,909,EWC,ewc-lambda,0.05,0.6438959825836431,False
+X-IIoTID,909,EWC,ewc-lambda,0.025,0.6875032287695515,True
+X-IIoTID,909,EWC,ewc-lambda,0.1,0.6665885935590896,False
+X-IIoTID,909,FedAvg,learning-rate,0.001,0.6162526754352716,False
+X-IIoTID,909,FedAvg,learning-rate,0.0005,0.7204380119272915,True
+X-IIoTID,909,FedAvg,learning-rate,0.002,0.5192202847980529,False
+X-IIoTID,909,FedProK (adapted),fedprok-translation-weight,1.0,0.6949109538402152,False
+X-IIoTID,909,FedProK (adapted),fedprok-translation-weight,0.5,0.7110306749447608,False
+X-IIoTID,909,FedProK (adapted),fedprok-translation-weight,2.0,0.72399434070397,True
+X-IIoTID,909,FedProto,lambda-proto,0.25,0.3313539510608379,True
+X-IIoTID,909,FedProto,lambda-proto,0.125,0.26517550805129464,False
+X-IIoTID,909,FedProto,lambda-proto,0.5,0.28094851691188455,False
+X-IIoTID,909,FedProx,fedprox-mu,0.01,0.6297351555759041,False
+X-IIoTID,909,FedProx,fedprox-mu,0.005,0.671098249741824,True
+X-IIoTID,909,FedProx,fedprox-mu,0.02,0.49420676371322003,False
+X-IIoTID,909,FedACM,fedprox-mu,0.01,0.6923226660556356,True
+X-IIoTID,909,FedACM,fedprox-mu,0.005,0.6765807933653948,False
+X-IIoTID,909,FedACM,fedprox-mu,0.02,0.6406603566806568,False
+X-IIoTID,909,LwF,lambda-kd,0.1,0.5806792471992182,True
+X-IIoTID,909,LwF,lambda-kd,0.05,0.5045244372566103,False
+X-IIoTID,909,LwF,lambda-kd,0.2,0.3879394052794376,False
+X-IIoTID,909,FedACM Simple,fedprox-mu,0.01,0.7083700596982337,False
+X-IIoTID,909,FedACM Simple,fedprox-mu,0.005,0.7289589411943952,True
+X-IIoTID,909,FedACM Simple,fedprox-mu,0.02,0.6815270246250515,False
+X-IIoTID,1001,EWC,ewc-lambda,0.05,0.4758214361846612,True
+X-IIoTID,1001,EWC,ewc-lambda,0.025,0.3736795730131608,False
+X-IIoTID,1001,EWC,ewc-lambda,0.1,0.4597031544491082,False
+X-IIoTID,1001,FedAvg,learning-rate,0.001,0.42367710064857195,True
+X-IIoTID,1001,FedAvg,learning-rate,0.0005,0.394726342694206,False
+X-IIoTID,1001,FedAvg,learning-rate,0.002,0.2979929406351138,False
+X-IIoTID,1001,FedProK (adapted),fedprok-translation-weight,1.0,0.4528734491255827,True
+X-IIoTID,1001,FedProK (adapted),fedprok-translation-weight,0.5,0.4246033871585163,False
+X-IIoTID,1001,FedProK (adapted),fedprok-translation-weight,2.0,0.43350406661408575,False
+X-IIoTID,1001,FedProto,lambda-proto,0.25,0.29661920519032214,False
+X-IIoTID,1001,FedProto,lambda-proto,0.125,0.31553480929796374,True
+X-IIoTID,1001,FedProto,lambda-proto,0.5,0.2202843549323748,False
+X-IIoTID,1001,FedProx,fedprox-mu,0.01,0.40499112167693296,False
+X-IIoTID,1001,FedProx,fedprox-mu,0.005,0.4044382290662362,False
+X-IIoTID,1001,FedProx,fedprox-mu,0.02,0.40996647947991544,True
+X-IIoTID,1001,FedACM,fedprox-mu,0.01,0.7135929005000976,False
+X-IIoTID,1001,FedACM,fedprox-mu,0.005,0.7315683439415721,True
+X-IIoTID,1001,FedACM,fedprox-mu,0.02,0.7058283021385708,False
+X-IIoTID,1001,LwF,lambda-kd,0.1,0.46303355533759555,False
+X-IIoTID,1001,LwF,lambda-kd,0.05,0.44964350811583725,False
+X-IIoTID,1001,LwF,lambda-kd,0.2,0.48050056773131294,True
+X-IIoTID,1001,FedACM Simple,fedprox-mu,0.01,0.7227317524184264,False
+X-IIoTID,1001,FedACM Simple,fedprox-mu,0.005,0.7249812718616989,True
+X-IIoTID,1001,FedACM Simple,fedprox-mu,0.02,0.7121626334903741,False
+X-IIoTID,1337,EWC,ewc-lambda,0.05,0.1404285755127014,False
+X-IIoTID,1337,EWC,ewc-lambda,0.025,0.222279025917355,False
+X-IIoTID,1337,EWC,ewc-lambda,0.1,0.2753570559998207,True
+X-IIoTID,1337,FedAvg,learning-rate,0.001,0.11870869004208365,False
+X-IIoTID,1337,FedAvg,learning-rate,0.0005,0.22433098633031454,True
+X-IIoTID,1337,FedAvg,learning-rate,0.002,0.08150033129622411,False
+X-IIoTID,1337,FedProK (adapted),fedprok-translation-weight,1.0,0.2065953458997539,False
+X-IIoTID,1337,FedProK (adapted),fedprok-translation-weight,0.5,0.1707877939838153,False
+X-IIoTID,1337,FedProK (adapted),fedprok-translation-weight,2.0,0.2265749047002333,True
+X-IIoTID,1337,FedProto,lambda-proto,0.25,0.1251586060297869,False
+X-IIoTID,1337,FedProto,lambda-proto,0.125,0.19864382367144323,True
+X-IIoTID,1337,FedProto,lambda-proto,0.5,0.18926740854454321,False
+X-IIoTID,1337,FedProx,fedprox-mu,0.01,0.48730324237389483,True
+X-IIoTID,1337,FedProx,fedprox-mu,0.005,0.43446756767841554,False
+X-IIoTID,1337,FedProx,fedprox-mu,0.02,0.48066329811310793,False
+X-IIoTID,1337,FedACM,fedprox-mu,0.01,0.7107155271154064,False
+X-IIoTID,1337,FedACM,fedprox-mu,0.005,0.7205788852254634,True
+X-IIoTID,1337,FedACM,fedprox-mu,0.02,0.7109266694063019,False
+X-IIoTID,1337,LwF,lambda-kd,0.1,0.26065746782265986,True
+X-IIoTID,1337,LwF,lambda-kd,0.05,0.1720238353525899,False
+X-IIoTID,1337,LwF,lambda-kd,0.2,0.20885198682909695,False
+X-IIoTID,1337,FedACM Simple,fedprox-mu,0.01,0.7055051777122266,True
+X-IIoTID,1337,FedACM Simple,fedprox-mu,0.005,0.6947482789568952,False
+X-IIoTID,1337,FedACM Simple,fedprox-mu,0.02,0.6856475671090947,False
+X-IIoTID,2025,EWC,ewc-lambda,0.05,0.4345746859865124,False
+X-IIoTID,2025,EWC,ewc-lambda,0.025,0.4991040413681368,True
+X-IIoTID,2025,EWC,ewc-lambda,0.1,0.4228313344431539,False
+X-IIoTID,2025,FedAvg,learning-rate,0.001,0.5324603998835593,False
+X-IIoTID,2025,FedAvg,learning-rate,0.0005,0.6371286884329457,True
+X-IIoTID,2025,FedAvg,learning-rate,0.002,0.27898608376883094,False
+X-IIoTID,2025,FedProK (adapted),fedprok-translation-weight,1.0,0.43489646626685063,False
+X-IIoTID,2025,FedProK (adapted),fedprok-translation-weight,0.5,0.483424996752858,True
+X-IIoTID,2025,FedProK (adapted),fedprok-translation-weight,2.0,0.3518284891992428,False
+X-IIoTID,2025,FedProto,lambda-proto,0.25,0.31782508263279907,False
+X-IIoTID,2025,FedProto,lambda-proto,0.125,0.3613354345078077,True
+X-IIoTID,2025,FedProto,lambda-proto,0.5,0.27496138774648876,False
+X-IIoTID,2025,FedProx,fedprox-mu,0.01,0.6112786384853486,False
+X-IIoTID,2025,FedProx,fedprox-mu,0.005,0.6576563879390269,True
+X-IIoTID,2025,FedProx,fedprox-mu,0.02,0.5375389011475264,False
+X-IIoTID,2025,FedACM,fedprox-mu,0.01,0.7439952192740423,True
+X-IIoTID,2025,FedACM,fedprox-mu,0.005,0.7434470575526589,False
+X-IIoTID,2025,FedACM,fedprox-mu,0.02,0.6981478592923339,False
+X-IIoTID,2025,LwF,lambda-kd,0.1,0.377002328688787,False
+X-IIoTID,2025,LwF,lambda-kd,0.05,0.22918693552468605,False
+X-IIoTID,2025,LwF,lambda-kd,0.2,0.3802932872145498,True
+X-IIoTID,2025,FedACM Simple,fedprox-mu,0.01,0.6939131472208866,False
+X-IIoTID,2025,FedACM Simple,fedprox-mu,0.005,0.6797707635643903,False
+X-IIoTID,2025,FedACM Simple,fedprox-mu,0.02,0.7046413859786135,True
+X-IIoTID,2718,EWC,ewc-lambda,0.05,0.6408287248912666,False
+X-IIoTID,2718,EWC,ewc-lambda,0.025,0.6661656054408059,False
+X-IIoTID,2718,EWC,ewc-lambda,0.1,0.6714165746679833,True
+X-IIoTID,2718,FedAvg,learning-rate,0.001,0.683615436980384,False
+X-IIoTID,2718,FedAvg,learning-rate,0.0005,0.6387800903007199,False
+X-IIoTID,2718,FedAvg,learning-rate,0.002,0.7077509459712867,True
+X-IIoTID,2718,FedProK (adapted),fedprok-translation-weight,1.0,0.6320936538438356,False
+X-IIoTID,2718,FedProK (adapted),fedprok-translation-weight,0.5,0.6921482889111805,False
+X-IIoTID,2718,FedProK (adapted),fedprok-translation-weight,2.0,0.7075669698728696,True
+X-IIoTID,2718,FedProto,lambda-proto,0.25,0.4885578713008279,True
+X-IIoTID,2718,FedProto,lambda-proto,0.125,0.45326082689921005,False
+X-IIoTID,2718,FedProto,lambda-proto,0.5,0.4312880403045155,False
+X-IIoTID,2718,FedProx,fedprox-mu,0.01,0.655768473902332,True
+X-IIoTID,2718,FedProx,fedprox-mu,0.005,0.6156915078558408,False
+X-IIoTID,2718,FedProx,fedprox-mu,0.02,0.57285119713897,False
+X-IIoTID,2718,FedACM,fedprox-mu,0.01,0.7134213606263196,False
+X-IIoTID,2718,FedACM,fedprox-mu,0.005,0.7288273225423108,True
+X-IIoTID,2718,FedACM,fedprox-mu,0.02,0.6901226573787562,False
+X-IIoTID,2718,LwF,lambda-kd,0.1,0.7525453574733502,True
+X-IIoTID,2718,LwF,lambda-kd,0.05,0.6922305919617296,False
+X-IIoTID,2718,LwF,lambda-kd,0.2,0.7044758337094488,False
+X-IIoTID,2718,FedACM Simple,fedprox-mu,0.01,0.7135248409331393,False
+X-IIoTID,2718,FedACM Simple,fedprox-mu,0.005,0.7621522348493932,True
+X-IIoTID,2718,FedACM Simple,fedprox-mu,0.02,0.695271598198876,False

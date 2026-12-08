@@ -1,2 +1,0 @@
-dataset,clientes,semilla,optimización,pesos locales idénticos,métricas y bytes idénticos,ahorro local mediano %,n referencia,n optimizado,tiempo referencia s,tiempo optimizado s,ahorro simulación %
-Edge-IIoTset,10,42,avx512-native-unified,True,True,92.52289377289378,3,3,221.96377464666693,27.429754682333243,87.64223814178808

@@ -1,4 +1,0 @@
-método,workers,hilos por cliente,tiempo s,tiempo referencia s,métricas y bytes idénticos,log
-FedACM,10,1,28.115028487000018,222.7023693400006,True,cpu_optimization_logs/workers_10/logs/resources-10-1__full__seed42.log
-FedAvg + NCM,10,1,26.451073286000337,109.06426454299981,True,cpu_optimization_logs/workers_10/logs/resources-10-1__ncm__seed42.log
-FedProK adaptado,10,1,24.07579551300023,118.85931435299972,True,cpu_optimization_logs/workers_10/logs/resources-10-1__fedprok__seed42.log
