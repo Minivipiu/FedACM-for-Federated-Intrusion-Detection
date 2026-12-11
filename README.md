@@ -1,6 +1,6 @@
 # FedACM: Attack Concept Memory for Class-Incremental Intrusion Detection across Heterogeneous Edge IoT/IIoT Environments
 
-Official versioned implementation (**v2.0.0**) and reproducibility archive for **FedACM**, a replay-free federated class-incremental intrusion detection framework built around a persistent server-side **Attack Concept Memory**.
+Official versioned implementation (**v2.0.1**) and reproducibility archive for **FedACM**, a replay-free federated class-incremental intrusion detection framework built around a persistent server-side **Attack Concept Memory**.
 
 Clients keep raw traffic local. Each communication round runs two client-side phases separated by server-side model aggregation:
 1. **Local training and evidence extraction:** Clients optimize the composite local objective (cross-entropy, prototype alignment, margin separation, memory-scoped knowledge distillation, and proximal regularization) and upload model parameters alongside compact per-class evidence tuples `(prototype, support, dispersion, uncertainty)`.
@@ -17,7 +17,7 @@ This release corresponds strictly to the manuscript and Supplementary Material. 
 ├── fedacm_edgeiiot/              Edge-IIoTset Flower 1.45.0 app
 ├── fedacm_rtiot22/               RT-IoT2022 Flower 1.45.0 app
 ├── fedacm_xiiotid/               X-IIoTID Flower 1.45.0 app
-│   ├── pyproject.toml            Key-by-key documented run configuration (v2.0.0 defaults)
+│   ├── pyproject.toml            Key-by-key documented run configuration (v2.0.1 defaults)
 │   └── fedacm_ids/
 │       ├── task.py               TabularFedACM MLP, Dirichlet partitioning, local objective, metrics
 │       ├── strategy.py           Server aggregation, global re-extraction, RACA, drift compensation
@@ -74,10 +74,10 @@ Section, equation, table, and algorithm numbers below refer to the manuscript.
 | Dirichlet non-IID partitioning, Eq. (13) | `task.py::_dirichlet_client_indices` |
 | Macro/weighted/new/old F1, Eqs. (14)–(17) | `task.py::_summarize_eval_metrics` |
 | Forgetting, Eqs. (18)–(19) | `strategy.py::FedACMStrategy.aggregate_evaluate`, `_store_central` |
-| Global vs. client-level evaluation, §4.4 | `task.py::evaluate_global` (`cen_*`) vs. `metrics.py::weighted_average` |
-| Logical tensor wire accounting, §4.4 & §5.3 | `wire.py::record_nbytes`, `strategy.py` |
-| Tabular FedProK & local replay, §4.3 & Supp. §6, §10 | `continual.py::translate_features`, `replay_training_rows`, `refresh_replay` |
-| Shared MLP backbone & hyperparameters, §4.5 & Table 5 | `task.py::TabularFedACM`, `pyproject.toml` |
+| Global vs. client-level evaluation, §4.5 | `task.py::evaluate_global` (`cen_*`) vs. `metrics.py::weighted_average` |
+| Logical tensor wire accounting, §4.5 & §5.3 | `wire.py::record_nbytes`, `strategy.py` |
+| Tabular FedProK & local replay, §4.4 & Supp. §6, §10 | `continual.py::translate_features`, `replay_training_rows`, `refresh_replay` |
+| Shared MLP backbone & hyperparameters, §4.6 & Table 5 | `task.py::TabularFedACM`, `pyproject.toml` |
 
 ---
 
@@ -150,7 +150,7 @@ Every resulting `datasets/prepared/<dataset>/seed-<seed>/<profile>/` directory c
 
 ### 1. Deterministic single-run / matrix execution (recommended)
 
-`scripts/run_experiment.py` executes the exact production Flower `ClientApp` and `ServerApp` in-process (matching the predictive campaign transport) and automatically applies the archived validation-selected hyperparameter when `--use-tuned` is passed:
+`scripts/run_experiment.py` executes the exact production Flower `ClientApp` and `ServerApp` in-process (matching the transport used for the experimental campaign) and automatically applies the archived validation-selected hyperparameter when `--use-tuned` is passed:
 
 ```bash
 # Run FedACM (default global prototype re-extraction) on each dataset at seed 42
@@ -204,7 +204,7 @@ python scripts/centralized_upper_bound.py --dataset rtiot22 --seed 42 --device c
 
 ## Parameters, seeds, and validation protocol
 
-Shared reference defaults (manuscript §4.2, §4.5, Table 5, and Supplementary Material Table 3):
+Shared reference defaults (manuscript §4.3, §4.6, Table 5, and Supplementary Material Table 3):
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -232,7 +232,7 @@ Dataset-specific RACA exponents and matched three-candidate validation grids (Ta
 For every tunable method and seed independently, three candidates bracketing its reference parameter ($\times 0.5$, $\times 1$, $\times 2$) are evaluated on the 16% validation split (fitted on the 64% sub-training split), breaking ties in favor of the reference candidate first; the winning setting is then evaluated once on the held-out 20% test split (with preprocessing refitted on the 80% sub-train + validation data). All per-seed scores and selections are recorded in [`artifacts/configs/tuning_selections.json`](artifacts/configs/tuning_selections.json).
 
 **Paired seed schedules** ([`artifacts/configs/seeds.json`](artifacts/configs/seeds.json)):
-- **S15 (15 paired seeds):** `42, 7, 1337, 2025, 2718, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1001` — primary comparison (Table 7, Figs. 2–4), statistical validation (Table 8), binary IDS metrics (Table 9), core ablations (Table 12), exposure audit (Table A.2), and class-level/confusion analyses (Tables A.6–A.9).
+- **S15 (15 paired seeds):** `42, 7, 1337, 2025, 2718, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1001` — primary comparison (Table 7, Figs. 2–4), statistical validation (Table 8: 36 paired Wilcoxon–Holm tests and 2 Friedman omnibus tests), binary IDS metrics (Table 9), core ablations (Table 12), exposure audit (Table A.2), and class-level/confusion analyses (Tables A.6–A.9).
 - **S5 (first 5 paired seeds):** `42, 7, 1337, 2025, 2718` — static references (Table 10), communication payload averages (Table 11), secondary ablations (Table 12), RACA factor/scale sweeps (Table 13), zero-recurrence and stability probes (Table 14), heterogeneity and budget sweeps (Tables 15–16, Fig. A.1), focused controls (Table A.3), and prototype diagnostics (Table A.4, Fig. A.2).
 - **Seed 42 (3 serial repetitions):** canonical duplicate split audit (Table A.1) and isolated CPU runtime profiling on Edge-IIoTset with 8 workers and 1 thread/client (Table 11, Table A.5, Fig. 5).
 

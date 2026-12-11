@@ -1,4 +1,4 @@
-# Reproducibility Guide (FedACM v2.0.0)
+# Reproducibility Guide (FedACM v2.0.1)
 
 This guide maps every artifact, script, and reported table or figure in the manuscript and Supplementary Material to concrete verification commands.
 
@@ -12,6 +12,7 @@ This guide maps every artifact, script, and reported table or figure in the manu
 | [`artifacts/configs/seeds.json`](artifacts/configs/seeds.json) | Paired seed schedules (S15, S5, seed 42), block mappings, and matched validation grids |
 | [`artifacts/configs/tuning_selections.json`](artifacts/configs/tuning_selections.json) | Complete validation macro-F1 scores and selected hyperparameter candidates for all 8 tunable methods × 3 datasets × 15 seeds |
 | [`artifacts/configs/run_configurations.csv.gz`](artifacts/configs/run_configurations.csv.gz) | Sanitized effective `run_config` JSON for every campaign run |
+| [`artifacts/results/dataset_profile_inventory.csv`](artifacts/results/dataset_profile_inventory.csv) | Summary inventory of all 95 dataset profiles (rows, feature widths, overlap counts, and manifest SHA-256 digests) |
 | [`artifacts/results/per_run_results.csv`](artifacts/results/per_run_results.csv) | Final-round evaluation metrics for every campaign run |
 | [`artifacts/results/per_round_metrics.csv`](artifacts/results/per_round_metrics.csv) | Per-round metrics across all runs |
 | [`artifacts/results/per_class_round_metrics.csv.gz`](artifacts/results/per_class_round_metrics.csv.gz) | Per-class, per-round F1/recall/support trajectories |
@@ -19,7 +20,11 @@ This guide maps every artifact, script, and reported table or figure in the manu
 | [`artifacts/results/per_class_operating_metrics.csv`](artifacts/results/per_class_operating_metrics.csv) | Per-class TP, FP, FN, recall, and F1 counts |
 | [`artifacts/results/prototype_diagnostics.csv`](artifacts/results/prototype_diagnostics.csv) | Latent $\ell_2$ geometry, entropy–error correlations, and RACA singleton weight shares (X-IIoTID) |
 | [`artifacts/results/class_exposure_audit.csv`](artifacts/results/class_exposure_audit.csv) | Stage-wise record reuse, global absence, and client reassignment audit |
+| [`artifacts/results/class_stage_absence.csv`](artifacts/results/class_stage_absence.csv) | Per-class-stage absence retention records on X-IIoTID across diagnostic and zero-recurrence blocks |
+| [`artifacts/results/zero_recurrence_per_seed.csv`](artifacts/results/zero_recurrence_per_seed.csv) | Per-seed paired $p=0.35$ vs. $p=0$ metrics backing Table 14 |
+| [`artifacts/results/cost_comparators_per_repetition.csv`](artifacts/results/cost_comparators_per_repetition.csv) | Per-repetition 10-client runtime and communication logs backing Table A.5 |
 | [`artifacts/results/cpu_equivalence_extended.csv`](artifacts/results/cpu_equivalence_extended.csv) | Bit-exact equivalence audit of the unified CPU backend (68 unit tests + 28 full runs) |
+| [`artifacts/results/`](artifacts/results/) (`table*.csv`, `fig*.csv`) | Aggregated table and figure source CSVs read directly by `scripts/reproduce_tables_and_figures.py` |
 
 ## 2. Fast verification from archived artifacts (~15 seconds)
 
@@ -44,7 +49,7 @@ python scripts/reproduce_tables_and_figures.py --output-dir outputs/reproduced
 | Table 5 (Shared settings & fixed FedACM parameters) | `fedacm_*/pyproject.toml`, `artifacts/configs/seeds.json` | Fixed configuration summary (non-empirical) |
 | Table 6 (Validation grids & selections) | `artifacts/results/table06_validation_tuning.csv`, `artifacts/configs/tuning_selections.json` | `--block tune` (`scripts/run_experiment.py`) |
 | Table 7, Figs. 2–4 (Main 15-seed benchmark) | `table07_main_results.csv`, `per_run_results.csv`, `fig02..04*.csv` | `--block main --use-tuned` |
-| Table 8 (Wilcoxon–Holm & Friedman) | `per_run_results.csv`, `table08_wilcoxon_holm.csv`, `table08_friedman_tests.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` |
+| Table 8 (Wilcoxon–Holm: 36 pairs & Friedman) | `per_run_results.csv`, `table08_wilcoxon_holm.csv`, `table08_friedman_tests.csv` | Recomputed & verified by `reproduce_tables_and_figures.py` (6 pairs/family) |
 | Table 9 (Benign FPR & attack recall) | `table09_binary_ids_metrics.csv`, `confusion_matrices.csv.gz` | `--block main --use-tuned` |
 | Table 10 (Static upper bounds) | `table10_static_references.csv` | `--block static --use-tuned` & `centralized_upper_bound.py` |
 | Table 11, Table A.5, Fig. 5 (Cost & scalability) | `table11_communication_cost.csv`, `table11_runtime_scalability.csv`, `tableA5_cost_comparators_10clients.csv` | `fcl_suite.py --cpu-optimized` (8 workers, 1 thread/client, seed 42) |

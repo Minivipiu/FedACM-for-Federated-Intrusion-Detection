@@ -1,2 +1,0 @@
-dataset,clients,seed,optimization,local_weights_identical,metrics_and_bytes_identical,median_local_speedup_pct,n_reference,n_optimized,reference_seconds,optimized_seconds,simulation_speedup_pct
-Edge-IIoTset,10,42,avx512-native-unified,True,True,92.52289377289378,3,3,221.96377464666693,27.429754682333243,87.64223814178808

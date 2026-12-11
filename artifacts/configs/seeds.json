@@ -1,5 +1,5 @@
 {
-  "release": "v2.0.0",
+  "release": "v2.0.1",
   "manuscript": "FedACM: Attack Concept Memory for Class-Incremental Intrusion Detection across Heterogeneous Edge IoT/IIoT Environments",
   "seed_sets": {
     "S15": [42, 7, 1337, 2025, 2718, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1001],
@@ -9,7 +9,7 @@
   "schedule_mapping": {
     "S15": [
       "Primary 10-method comparison (Table 7, Figs. 2-4)",
-      "Per-dataset Wilcoxon-Holm tests and aggregate Friedman test (Table 8)",
+      "Per-dataset Wilcoxon-Holm tests (36 paired comparisons, 6 per dataset-metric family) and aggregate Friedman test (Table 8)",
       "Binary IDS operating metrics: benign FPR and attack recall (Table 9)",
       "Per-class operating metrics and row-normalized confusion matrices (Tables A.6-A.9)",
       "Core structural ablations: No memory, Linear head, No global re-extraction, Support only, No drift correction, and X-IIoTID No proximal term (Table 12)",
